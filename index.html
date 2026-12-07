@@ -359,10 +359,10 @@
     </header>
 
     <!-- 主遊戲區塊 -->
-    <main class="flex-1 max-w-[1500px] w-full mx-auto p-2 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <main class="flex-1 max-w-[1680px] w-full mx-auto p-2 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         <!-- 左側控制與學習歷程區 (4 cols) -->
-        <section class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3 order-2 lg:order-1 min-w-0">
+        <section class="lg:col-span-3 flex flex-col gap-3 order-2 lg:order-1 min-w-0">
             
             <!-- 行動控制台 -->
             <div class="linen-panel hakka-floral-border rounded-xl p-4 shadow-xl">
@@ -494,10 +494,10 @@
         </section>
 
         <!-- 右側：客家文化大富翁棋盤 (8 cols) -->
-        <section class="lg:col-span-8 xl:col-span-9 order-1 lg:order-2 flex flex-col items-center justify-center min-w-0">
+        <section class="lg:col-span-9 order-1 lg:order-2 flex flex-col items-center justify-start min-w-0">
             
             <!-- 棋盤工具列：縮放與定位 -->
-            <div class="w-full max-w-[1000px] flex items-center justify-between gap-2 mb-2 px-1 text-blue-100">
+            <div class="w-full flex items-center justify-between gap-2 mb-2 px-1 text-blue-100">
                 <div class="text-xs font-black flex items-center gap-1.5 min-w-0">
                     <i class="fa-solid fa-map text-amber-300"></i>
                     <span class="truncate">客庄地圖</span>
@@ -511,7 +511,7 @@
                 </div>
             </div>
 
-            <div id="board-scroll" class="board-scroll w-full max-w-[1000px] indigo-dyed-bg hakka-floral-border p-2.5 rounded-2xl shadow-2xl relative">
+            <div id="board-scroll" class="board-scroll w-full indigo-dyed-bg hakka-floral-border p-2 rounded-2xl shadow-2xl relative">
                 
                 <!-- 10x10 棋盤 -->
                 <div id="board-grid" class="board-grid relative w-full rounded-xl border-2 border-amber-300/70 overflow-hidden bg-amber-50">
@@ -1254,10 +1254,12 @@
             const board = document.getElementById('board-grid');
             if (!frame || !board) return;
 
-            // 扣掉外框 p-2.5（左右各 10px）
-            const available = Math.max(1, frame.clientWidth - 20);
-            // 手機／平板至少 700px，格位文字才不會擠在一起；大螢幕則填滿可用寬度
-            const base = Math.max(available, 700);
+            // 扣掉外框 p-2（左右各 8px）
+            const available = Math.max(1, frame.clientWidth - 16);
+            // 手機保留 700px 最小寬度與橫向捲動，讓格位文字仍清楚；
+            // 平板以上直接填滿可用寬度，地圖不再被固定上限侷限。
+            const minBoard = window.innerWidth < 768 ? 700 : 0;
+            const base = Math.max(available, minBoard);
             const size = Math.round(base * boardZoom);
             board.style.width = size + 'px';
             board.style.maxWidth = 'none';
