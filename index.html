@@ -313,9 +313,23 @@
             0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
             100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
         }
+
+        /* 響應式對話框：內容不溢出、可捲動、文字自動換行 */
+        [id^="modal-"] > div {
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+        [id^="modal-"] p,
+        [id^="modal-"] li,
+        [id^="modal-"] h2,
+        [id^="modal-"] h3,
+        [id^="modal-"] span,
+        [id^="modal-"] button {
+            overflow-wrap: anywhere;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between overflow-x-hidden pb-24 lg:pb-0">
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden pb-28 sm:pb-24 lg:pb-0">
 
     <!-- 頂部導覽列：客家紅磚與藍染配色 + 測試者代號顯示 -->
     <header class="brick-header text-amber-50 p-3 shadow-lg flex flex-wrap justify-between items-center gap-2 z-20">
@@ -578,8 +592,8 @@
     </main>
 
     <!-- 彈窗 0：測試者登入 (對照文件：登入只需輸入號碼即可開始，以便記錄) -->
-    <div id="modal-login" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-6 text-center">
+    <div id="modal-login" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-3 sm:p-5 md:p-6 text-center max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <div class="w-16 h-16 indigo-dyed-bg rounded-full flex items-center justify-center text-3xl mx-auto mb-3 border-2 border-amber-400 shadow-lg">
                 🏮
             </div>
@@ -592,7 +606,7 @@
                 </label>
                 <input type="text" id="input-tester-number" placeholder="例如：01 或 S102" value="01"
                     class="w-full px-3 py-2.5 rounded-lg border-2 border-indigo-300 focus:border-red-700 focus:outline-none font-bold text-indigo-950 text-base bg-white">
-                <p class="text-[11px] text-slate-600 mt-1.5">
+                <p class="text-[11px] text-slate-600 mt-1.5 break-words">
                     系統將自動記錄您的「語詞探索」答題歷程、提示點擊次數與修正成功率。
                 </p>
             </div>
@@ -604,16 +618,16 @@
     </div>
 
     <!-- 彈窗 1：語詞探索闖關核心介面 (即時回饋 + 教學鷹架提示) -->
-    <div id="modal-quiz" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="linen-panel hakka-floral-border max-w-lg w-full rounded-2xl shadow-2xl p-5 relative">
+    <div id="modal-quiz" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="linen-panel hakka-floral-border max-w-lg w-full rounded-2xl shadow-2xl p-3 sm:p-5 md:p-6 relative max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto">
             
             <!-- 頂部標籤 -->
-            <div class="flex justify-between items-center border-b-2 border-indigo-900/20 pb-2.5 mb-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b-2 border-indigo-900/20 pb-2.5 mb-3">
                 <div class="flex items-center gap-2">
                     <span id="quiz-badge" class="text-xs font-black px-2.5 py-1 rounded-full indigo-dyed-bg text-amber-300 border border-amber-400/50">
                         語詞探索闖關
                     </span>
-                    <span id="quiz-reward-tag" class="text-xs font-bold text-red-700">
+                    <span id="quiz-reward-tag" class="text-xs font-bold text-red-700 break-words min-w-0">
                         答對可置產並獲信用 +2 點！
                     </span>
                 </div>
@@ -656,12 +670,12 @@
             </div>
 
             <!-- 底部按鈕列 -->
-            <div class="flex justify-between items-center pt-2 border-t border-slate-300">
-                <button id="btn-request-hint" onclick="showQuizHint()" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-red-950 font-black text-xs rounded-lg shadow-sm flex items-center gap-1 transition">
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-300">
+                <button id="btn-request-hint" onclick="showQuizHint()" class="max-w-full whitespace-normal px-3 py-2 bg-amber-500 hover:bg-amber-400 text-red-950 font-black text-xs rounded-lg shadow-sm flex items-center gap-1 transition">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> 需要提示 (鷹架)
                 </button>
 
-                <button id="btn-quiz-continue" onclick="finishQuizAndProceed()" class="hidden px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs rounded-lg shadow transition">
+                <button id="btn-quiz-continue" onclick="finishQuizAndProceed()" class="hidden max-w-full whitespace-normal px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs rounded-lg shadow transition">
                     確認並領取獎勵 <i class="fa-solid fa-check ms-1"></i>
                 </button>
             </div>
@@ -669,11 +683,11 @@
     </div>
 
     <!-- 彈窗 2：語詞探索寶典 (完整呈現文件中 18 組語詞、拼音與釋義) -->
-    <div id="modal-dictionary" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="linen-panel hakka-floral-border max-w-2xl w-full rounded-2xl shadow-2xl p-6 relative max-h-[85vh] flex flex-col">
-            <div class="flex justify-between items-center border-b-2 border-indigo-900/20 pb-3 mb-3">
+    <div id="modal-dictionary" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="linen-panel hakka-floral-border max-w-2xl w-full rounded-2xl shadow-2xl p-3 sm:p-5 md:p-6 relative max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b-2 border-indigo-900/20 pb-3 mb-3">
                 <div>
-                    <h2 class="text-xl font-black text-indigo-950 font-serif-tc flex items-center gap-2">
+                    <h2 class="text-lg sm:text-xl font-black text-indigo-950 font-serif-tc flex items-start gap-2 break-words">
                         <i class="fa-solid fa-book-open text-red-700"></i> 《𠊎未來个頭路》語詞探索寶典
                     </h2>
                     <p class="text-xs text-slate-600 mt-0.5">點選任一語詞卡片可查看四縣腔拼音與情境例句</p>
@@ -682,7 +696,7 @@
             </div>
 
             <!-- 語詞網格 -->
-            <div id="dictionary-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1">
+            <div id="dictionary-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1 min-w-0">
                 <!-- 由 JS 填入 18 組語詞 -->
             </div>
 
@@ -699,13 +713,13 @@
     </div>
 
     <!-- 彈窗 3：客庄錦囊 / 客家諺語卡 -->
-    <div id="modal-proverb" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-6 text-center">
+    <div id="modal-proverb" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-3 sm:p-5 md:p-6 text-center max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <span id="proverb-badge" class="text-xs font-black px-3 py-1 rounded-full bg-red-700 text-amber-100">客庄錦囊</span>
             <h3 id="proverb-title" class="text-xl font-black text-indigo-950 mt-3 font-serif-tc">老古人言智慧</h3>
             <div class="my-4 p-4 rounded-xl indigo-dyed-bg text-amber-100 border border-amber-400/60 shadow-inner">
-                <p id="proverb-hakka" class="text-base font-black text-amber-300 leading-relaxed mb-2"></p>
-                <p id="proverb-desc" class="text-xs text-blue-100 leading-relaxed"></p>
+                <p id="proverb-hakka" class="text-sm sm:text-base font-black text-amber-300 leading-relaxed mb-2 break-words"></p>
+                <p id="proverb-desc" class="text-xs text-blue-100 leading-relaxed break-words"></p>
             </div>
             <button onclick="resolveProverbEffect()" class="w-full py-2.5 bg-red-700 hover:bg-red-600 text-amber-100 font-black rounded-xl text-sm shadow transition">
                 領受祝福並繼續
@@ -714,8 +728,8 @@
     </div>
 
     <!-- 彈窗 4：地標詳情檢視 / 抵達關卡自動導覽互動視窗 -->
-    <div id="modal-tile" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-6 relative">
+    <div id="modal-tile" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-3 sm:p-5 md:p-6 relative max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <button onclick="closeTileAndContinue()" class="absolute top-3 right-3 text-slate-600 hover:text-red-700 font-bold text-lg">✕</button>
             <div class="text-center pb-3 mb-3 border-b-2 border-indigo-900/20">
                 <div id="tile-modal-icon" class="w-14 h-14 indigo-dyed-bg rounded-full flex items-center justify-center text-2xl text-amber-300 mx-auto mb-2 border-2 border-amber-400 shadow">
@@ -724,16 +738,16 @@
                 <span id="tile-modal-tag" class="text-xs font-black px-3 py-0.5 rounded-full bg-red-700 text-amber-100">抵達客庄關卡</span>
                 <h3 id="tile-modal-title" class="text-2xl font-black text-indigo-950 mt-1.5 font-serif-tc">地標名稱</h3>
             </div>
-            <div id="tile-modal-body" class="space-y-2.5 text-xs text-slate-800"></div>
-            <div id="tile-modal-actions" class="mt-5 flex gap-2 justify-end"></div>
+            <div id="tile-modal-body" class="space-y-2.5 text-xs text-slate-800 break-words min-w-0"></div>
+            <div id="tile-modal-actions" class="mt-5 flex flex-wrap gap-2 justify-end"></div>
         </div>
     </div>
 
     <!-- 彈窗 5：遊戲規則說明 -->
-    <div id="modal-rules" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="linen-panel hakka-floral-border max-w-lg w-full rounded-2xl shadow-2xl p-6 relative max-h-[85vh] overflow-y-auto">
+    <div id="modal-rules" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="linen-panel hakka-floral-border max-w-lg w-full rounded-2xl shadow-2xl p-3 sm:p-5 md:p-6 relative max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <button onclick="closeModal('modal-rules')" class="absolute top-3 right-3 text-slate-600 hover:text-red-700 font-bold text-lg">✕</button>
-            <h2 class="text-xl font-black text-indigo-950 border-b-2 border-indigo-900/20 pb-2 mb-3 font-serif-tc">
+            <h2 class="text-lg sm:text-xl font-black text-indigo-950 border-b-2 border-indigo-900/20 pb-2 mb-3 font-serif-tc break-words">
                 🏮 《客庄行行大富翁》遊戲規則
             </h2>
             <div class="space-y-3 text-xs leading-relaxed text-slate-800">
@@ -758,15 +772,15 @@
     </div>
 
     <!-- 彈窗 6：勝利結算畫面 -->
-    <div id="modal-victory" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-6 text-center">
+    <div id="modal-victory" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-3 sm:p-5 md:p-6 text-center max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <div class="w-16 h-16 indigo-dyed-bg rounded-full flex items-center justify-center text-3xl mx-auto mb-3 border-2 border-amber-400 shadow-lg">
                 🏆
             </div>
             <h2 class="text-2xl font-black text-indigo-950 font-serif-tc">行行出狀元！</h2>
             <p id="winner-name-text" class="text-lg font-black text-red-700 my-1.5">玩家獲勝！</p>
             <p id="winner-reason-text" class="text-xs text-slate-700 mb-4">成功以信用與實力開創未來頭路！</p>
-            <div id="winner-stats" class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 text-xs text-left mb-5 space-y-1.5 font-bold text-indigo-950"></div>
+            <div id="winner-stats" class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 text-xs text-left mb-5 space-y-1.5 font-bold text-indigo-950 break-words"></div>
             <button onclick="location.reload()" class="w-full py-3 bg-red-700 hover:bg-red-600 text-amber-100 font-black rounded-xl text-sm shadow-lg">
                 再玩一局探索更多語詞
             </button>
@@ -775,8 +789,8 @@
 
     <!-- 手機／平板專用底部操作列：不必捲動也能擲骰與結束回合 -->
     <div id="mobile-action-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t-2 border-amber-500 text-white px-2 pt-2 shadow-[0_-6px_20px_rgba(0,0,0,0.45)]" style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));">
-        <div class="flex items-center gap-2 max-w-3xl mx-auto">
-            <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-1.5 max-w-3xl mx-auto">
+            <div class="min-w-0 flex-1 basis-full sm:basis-auto">
                 <div class="flex items-center gap-1 text-xs font-black truncate">
                     <span id="m-avatar" class="shrink-0">🐆</span>
                     <span id="m-name" class="truncate">小石虎</span>
@@ -1737,10 +1751,10 @@
             const labels = ['A', 'B', 'C', 'D'];
             quiz.options.forEach((optText, idx) => {
                 const btn = document.createElement('button');
-                btn.className = 'w-full text-left p-3 rounded-xl border-2 border-indigo-200 bg-white hover:bg-indigo-50 hover:border-indigo-500 font-bold text-sm text-indigo-950 transition flex items-center gap-3 shadow-sm';
+                btn.className = 'w-full text-left p-3 rounded-xl border-2 border-indigo-200 bg-white hover:bg-indigo-50 hover:border-indigo-500 font-bold text-sm text-indigo-950 transition flex items-start gap-3 min-w-0 shadow-sm';
                 btn.innerHTML = `
                     <span class="w-7 h-7 rounded-full indigo-dyed-bg text-amber-200 flex items-center justify-center text-xs font-black shrink-0">${labels[idx]}</span>
-                    <span>${optText}</span>
+                    <span class="min-w-0 break-words">${optText}</span>
                 `;
                 btn.onclick = () => submitQuizAnswer(idx, btn);
                 optsContainer.appendChild(btn);
