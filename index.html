@@ -276,6 +276,43 @@
             70% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
             100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
         }
+
+        /* 擲骰滾動動畫 */
+        .dice-rolling {
+            animation: diceShake 0.12s linear infinite, diceGlow 0.55s ease-in-out;
+        }
+        @keyframes diceShake {
+            0%   { transform: translate(0,0) rotate(0deg) scale(1); }
+            25%  { transform: translate(-2px,1px) rotate(-6deg) scale(1.06); }
+            50%  { transform: translate(2px,-1px) rotate(6deg) scale(1.06); }
+            75%  { transform: translate(-1px,-2px) rotate(-3deg) scale(1.06); }
+            100% { transform: translate(0,0) rotate(0deg) scale(1); }
+        }
+        @keyframes diceGlow {
+            0%, 100% { box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+            50%      { box-shadow: 0 0 18px rgba(251,191,36,0.95); }
+        }
+        .dice-pop { animation: dicePop 0.32s ease-out; }
+        @keyframes dicePop {
+            0%   { transform: scale(1); }
+            45%  { transform: scale(1.25) rotate(8deg); }
+            100% { transform: scale(1); }
+        }
+
+        /* 慶祝彩紙 */
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            width: 8px;
+            height: 14px;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.95;
+        }
+        @keyframes confettiFall {
+            0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between overflow-x-hidden pb-24 lg:pb-0">
@@ -394,6 +431,14 @@
                         <button id="btn-end-turn" onclick="endTurn()" disabled class="w-full py-2 bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-amber-100 text-xs font-bold rounded-lg border border-slate-600 transition">
                             結束本回合 <i class="fa-solid fa-forward-step ms-1"></i>
                         </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btn-save" onclick="saveGame()" class="py-2 bg-emerald-900 hover:bg-emerald-800 text-amber-100 text-xs font-bold rounded-lg border border-emerald-500 transition shadow-sm">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> 存檔
+                            </button>
+                            <button id="btn-load" onclick="loadGame()" class="py-2 bg-slate-700 hover:bg-slate-600 text-amber-100 text-xs font-bold rounded-lg border border-slate-500 transition shadow-sm">
+                                <i class="fa-solid fa-folder-open me-1"></i> 讀檔
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -458,7 +503,7 @@
                     <span class="truncate">客庄地圖</span>
                     <span id="board-zoom-label" class="text-[10px] font-bold text-blue-300">100%</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex items-center gap-1 shrink-0">
                     <button onclick="zoomBoard(-1)" title="縮小棋盤" aria-label="縮小棋盤" class="w-8 h-8 rounded-lg bg-blue-950/70 hover:bg-blue-800 border border-blue-400/50 text-amber-100 font-black transition">−</button>
                     <button onclick="zoomBoard(0)" title="重設棋盤大小" class="px-2.5 h-8 rounded-lg bg-blue-950/70 hover:bg-blue-800 border border-blue-400/50 text-amber-100 text-[11px] font-bold transition">重設</button>
                     <button onclick="zoomBoard(1)" title="放大棋盤" aria-label="放大棋盤" class="w-8 h-8 rounded-lg bg-blue-950/70 hover:bg-blue-800 border border-blue-400/50 text-amber-100 font-black transition">＋</button>
@@ -752,6 +797,12 @@
                 </button>
                 <button id="m-btn-end" onclick="endTurn()" class="px-2.5 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-100 text-xs font-bold border border-slate-500 transition">
                     結束 <i class="fa-solid fa-forward-step"></i>
+                </button>
+                <button id="m-btn-save" onclick="saveGame()" title="存檔" aria-label="存檔" class="px-2 h-10 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-amber-100 text-xs font-black border border-emerald-500 shadow transition">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+                <button id="m-btn-load" onclick="loadGame()" title="讀檔" aria-label="讀檔" class="px-2 h-10 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-100 text-xs font-black border border-slate-500 shadow transition">
+                    <i class="fa-solid fa-folder-open"></i>
                 </button>
             </div>
         </div>
@@ -1348,12 +1399,25 @@
 
             const d1El = document.getElementById('dice1');
             const d2El = document.getElementById('dice2');
-            d1El.classList.add('shaking');
-            d2El.classList.add('shaking');
+            d1El.classList.add('dice-rolling');
+            d2El.classList.add('dice-rolling');
+
+            // 快速切換點數，製造骰子滾動感
+            const rollTick = setInterval(() => {
+                d1El.innerText = Math.floor(Math.random() * 6) + 1;
+                d2El.innerText = Math.floor(Math.random() * 6) + 1;
+            }, 70);
 
             setTimeout(() => {
-                d1El.classList.remove('shaking');
-                d2El.classList.remove('shaking');
+                clearInterval(rollTick);
+                d1El.classList.remove('dice-rolling');
+                d2El.classList.remove('dice-rolling');
+                d1El.classList.add('dice-pop');
+                d2El.classList.add('dice-pop');
+                setTimeout(() => {
+                    d1El.classList.remove('dice-pop');
+                    d2El.classList.remove('dice-pop');
+                }, 340);
 
                 const d1 = Math.floor(Math.random() * 6) + 1;
                 const d2 = Math.floor(Math.random() * 6) + 1;
@@ -1366,7 +1430,7 @@
                 addLog(`🎲 ${p.name} 擲出了 ${steps} 步。`);
 
                 movePlayerSteps(p, steps);
-            }, 550);
+            }, 620);
         }
 
         function movePlayerSteps(player, steps) {
@@ -1784,6 +1848,7 @@
                 // 答對！
                 qState.solved = true;
                 playSound('correct');
+                celebrateConfetti(24, 1500);
 
                 btnEl.classList.remove('border-indigo-200', 'bg-white');
                 btnEl.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-950');
@@ -2010,6 +2075,7 @@
                 <div>📚 測試者 [${gameState.testerId}] 語詞探索：完成 ${gameState.learningLog.totalQuestions} 題（正確率 ${document.getElementById('stat-accuracy').innerText}）</div>
             `;
             document.getElementById('modal-victory').classList.remove('hidden');
+            celebrateConfetti(80, 2600);
         }
 
         /* ==================== 15. 地標詳情與通用輔助函式 ==================== */
@@ -2063,6 +2129,124 @@
         function confirmRestart() {
             initGame();
             addLog(`🔄 遊戲已重新開始！`);
+        }
+
+
+        /* ==================== 16. 存檔／讀檔與慶祝動畫 ==================== */
+        const SAVE_KEY = 'hakkaMonopolySave_v1';
+
+        function saveGame() {
+            try {
+                const logEntries = Array.from(document.querySelectorAll('#game-log > div')).map(el => el.innerText);
+                const snapshot = {
+                    version: 1,
+                    savedAt: new Date().toISOString(),
+                    testerId: gameState.testerId,
+                    round: gameState.round,
+                    maxRounds: gameState.maxRounds,
+                    currentPlayerIndex: gameState.currentPlayerIndex,
+                    players: gameState.players,
+                    tilesState: gameState.tilesState,
+                    soundEnabled: gameState.soundEnabled,
+                    learningLog: gameState.learningLog,
+                    log: logEntries
+                };
+                localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+                addLog('💾 遊戲進度已存檔！');
+            } catch (e) {
+                addLog('⚠️ 存檔失敗，請檢查瀏覽器儲存空間。');
+            }
+        }
+
+        function loadGame() {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) {
+                addLog('📂 尚無存檔，請先按「存檔」。');
+                return;
+            }
+            let data;
+            try {
+                data = JSON.parse(raw);
+            } catch (e) {
+                addLog('⚠️ 存檔格式損壞，無法讀取。');
+                return;
+            }
+            if (!data || data.version !== 1 || !Array.isArray(data.players) || data.players.length === 0) {
+                addLog('⚠️ 存檔版本不相容，無法讀取。');
+                return;
+            }
+
+            gameState.testerId = data.testerId || '01';
+            gameState.round = data.round || 1;
+            gameState.maxRounds = data.maxRounds || 25;
+            gameState.currentPlayerIndex = Math.min(data.currentPlayerIndex || 0, data.players.length - 1);
+            gameState.players = data.players;
+            gameState.tilesState = data.tilesState || {};
+            gameState.soundEnabled = data.soundEnabled !== false;
+            gameState.learningLog = data.learningLog || {
+                totalQuestions: 0,
+                firstTryCorrect: 0,
+                totalHintsUsed: 0,
+                records: []
+            };
+            gameState.isRolling = false;
+            gameState.activeQuiz = null;
+            gameState.activeQuizContext = null;
+            gameState.activeProverb = null;
+            gameState.pendingLandingAction = null;
+
+            ['modal-login', 'modal-quiz', 'modal-dictionary', 'modal-tile',
+             'modal-victory', 'modal-rules', 'modal-proverb'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            const displayTester = document.getElementById('display-tester-id');
+            if (displayTester) displayTester.innerText = gameState.testerId;
+
+            const soundText = document.getElementById('sound-text');
+            if (soundText) soundText.innerText = gameState.soundEnabled ? '音效: 開' : '音效: 關';
+            const soundIcon = document.getElementById('sound-icon');
+            if (soundIcon) soundIcon.className = gameState.soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+
+            const logEl = document.getElementById('game-log');
+            logEl.innerHTML = '';
+            (data.log || []).forEach(msg => {
+                const entry = document.createElement('div');
+                entry.className = 'py-1 border-b border-slate-800 px-1';
+                entry.innerText = msg;
+                logEl.appendChild(entry);
+            });
+            logEl.scrollTop = logEl.scrollHeight;
+
+            const d1El = document.getElementById('dice1');
+            const d2El = document.getElementById('dice2');
+            if (d1El) d1El.innerText = '🎲';
+            if (d2El) d2El.innerText = '🎲';
+            const diceText = document.getElementById('dice-result-text');
+            if (diceText) diceText.innerText = '已讀取存檔，請擲骰繼續探索！';
+            const mDiceEl = document.getElementById('m-dice');
+            if (mDiceEl) mDiceEl.innerText = '🎲 等待擲骰';
+
+            renderBoard();
+            updateUI();
+            updateLearningStatsUI();
+            updateBoardSize();
+            addLog('📂 已讀取存檔，歡迎回來！');
+        }
+
+        function celebrateConfetti(count = 60, duration = 2200) {
+            const colors = ['#dc2626', '#f59e0b', '#fde68a', '#1e40af', '#10b981', '#ffffff'];
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('i');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animation = `confettiFall ${duration}ms linear ${Math.random() * 350}ms forwards`;
+                piece.style.borderRadius = Math.random() > 0.5 ? '2px' : '50%';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), duration + 500);
+            }
         }
 
         function addLog(msg) {
