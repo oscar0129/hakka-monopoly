@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客庄行行大富翁 — 𠊎未來个頭路</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --hakka-indigo: #1e3a5f;
+            --hakka-indigo-dark: #10243e;
+            --hakka-red: #b91c1c;
+            --hakka-brick: #9a3412;
+            --hakka-cream: #fdfbf7;
+            --hakka-gold: #d97706;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #10243e;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(30, 58, 95, 0.9) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(185, 28, 28, 0.25) 0%, transparent 50%);
+            color: #1e293b;
+            user-select: none;
+        }
+
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 客家藍染布紋背景 */
+        .indigo-dyed-bg {
+            background-color: #1e3a5f;
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 8px),
+                              repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 8px);
+        }
+
+        /* 客家紅花布點綴邊框 */
+        .hakka-floral-border {
+            border: 3px solid #b91c1c;
+            box-shadow: inset 0 0 0 2px #fdfbf7, inset 0 0 0 4px #1e3a5f;
+        }
+
+        /* 米白宣紙/棉麻質感面板 */
+        .linen-panel {
+            background-color: #fdfbf7;
+            background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+        }
+
+        /* 客家紅磚質感 */
+        .brick-header {
+            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+            border-bottom: 3px solid #f59e0b;
+        }
+
+        /* 棋盤格網格系統 (10x10 外圈 36 格) */
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            grid-template-rows: repeat(10, minmax(0, 1fr));
+            aspect-ratio: 1 / 1;
+            /* 讓格位文字與棋子依棋盤實際大小縮放（支援容器查詢的瀏覽器） */
+            container-type: inline-size;
+        }
+
+        /* 棋盤外框：手機／平板可水平滑動查看完整地圖 */
+        .board-scroll {
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            scrollbar-width: thin;
+        }
+
+        /* 格位內容（基礎尺寸，舊瀏覽器後備） */
+        .tile-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 1px 2px 0;
+            line-height: 1;
+        }
+        .tile-id {
+            font-size: 9px;
+            font-weight: 700;
+            opacity: 0.7;
+        }
+        .tile-level {
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1;
+            padding: 1px 4px;
+            border-radius: 9999px;
+            background: #b91c1c;
+            color: #fef3c7;
+            white-space: nowrap;
+        }
+        .tile-center {
+            margin: auto 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            min-width: 0;
+        }
+        .tile-icon {
+            font-size: 13px;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+        .tile-name {
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1.1;
+            overflow-wrap: break-word;
+        }
+        .tile-price {
+            width: 100%;
+            font-size: 9px;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tile-tokens {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 2px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        .tile-token {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            line-height: 1;
+            border-radius: 9999px;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            flex: 0 0 auto;
+        }
+        .tile-token + .tile-token {
+            margin-left: -4px;
+        }
+        .tile-token-human {
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            outline: 2px solid #fcd34d;
+            z-index: 5;
+        }
+
+        /* 棋盤變大時，格位文字與棋子同步放大 */
+        @supports (container-type: inline-size) {
+            .tile-id { font-size: clamp(8px, 1cqw, 12px); }
+            .tile-level { font-size: clamp(8px, 1cqw, 12px); }
+            .tile-icon {
+                font-size: clamp(11px, 1.75cqw, 22px);
+                margin-bottom: clamp(1px, 0.25cqw, 4px);
+            }
+            .tile-name { font-size: clamp(9px, 1.38cqw, 16px); }
+            .tile-price { font-size: clamp(8px, 1.05cqw, 13px); }
+            .tile-tokens {
+                min-height: clamp(18px, 3.1cqw, 34px);
+                gap: clamp(1px, 0.3cqw, 4px);
+            }
+            .tile-token {
+                width: clamp(13px, 2.2cqw, 28px);
+                height: clamp(13px, 2.2cqw, 28px);
+                font-size: clamp(8px, 1.3cqw, 16px);
+            }
+            .tile-token-human {
+                width: clamp(16px, 2.7cqw, 34px);
+                height: clamp(16px, 2.7cqw, 34px);
+                font-size: clamp(10px, 1.6cqw, 19px);
+            }
+        }
+
+        /* 棋盤中央主視覺：隨棋盤大小等比縮放 */
+        .board-hero-avatar { font-size: clamp(14px, 2cqw, 26px); }
+        .board-hero-title {
+            font-size: clamp(18px, 3.1cqw, 38px);
+            letter-spacing: 0.12em;
+        }
+        .board-hero-slogan { font-size: clamp(9px, 1.15cqw, 15px); }
+        .board-hero-desc { font-size: clamp(9px, 1.05cqw, 14px); }
+        .board-hero-card {
+            width: clamp(70px, 10cqw, 132px);
+            height: clamp(82px, 11.8cqw, 155px);
+        }
+        .board-hero-card-label { font-size: clamp(9px, 1.15cqw, 14px); }
+        .board-hero-card-icon { font-size: clamp(24px, 4cqw, 52px); }
+        .board-hero-card-hint { font-size: clamp(8px, 0.95cqw, 12px); }
+
+        /* 骰子搖晃動畫 */
+        @keyframes diceShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-16deg) scale(1.12); }
+            50% { transform: rotate(16deg) scale(1.12); }
+            75% { transform: rotate(-8deg) scale(1.05); }
+        }
+        .shaking {
+            animation: diceShake 0.45s ease-in-out infinite;
+        }
+
+        /* 當前玩家所在關卡格位高亮呼吸燈效果 */
+        @keyframes activeTilePulse {
+            0%, 100% { box-shadow: inset 0 0 0 3px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.85); }
+            50% { box-shadow: inset 0 0 0 4px #ef4444, 0 0 18px rgba(239, 68, 68, 0.95); }
+        }
+        .active-player-tile {
+            animation: activeTilePulse 1.4s ease-in-out infinite;
+            z-index: 15;
+        }
+
+        /* 玩家棋子彈跳突出 */
+        @keyframes tokenBounce {
+            0%, 100% { transform: translateY(0) scale(1.15); }
+            50% { transform: translateY(-3px) scale(1.25); }
+        }
+        .human-token-highlight {
+            animation: tokenBounce 1s ease-in-out infinite;
+            z-index: 20;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10243e; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden pb-24 lg:pb-0">
+
+    <!-- 頂部導覽列：客家紅磚與藍染配色 + 測試者代號顯示 -->
+    <header class="brick-header text-amber-50 p-3 shadow-lg flex flex-wrap justify-between items-center gap-2 z-20">
+        <div class="flex items-center space-x-3">
+            <div class="w-11 h-11 rounded-full indigo-dyed-bg flex items-center justify-center text-white border-2 border-amber-300 font-black text-2xl shadow-md">
+                🏮
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-lg md:text-2xl font-black tracking-wider text-amber-100 font-serif-tc">客庄行行大富翁</h1>
+                    <span class="text-xs bg-amber-500 text-red-950 font-black px-2 py-0.5 rounded-full shadow-sm">𠊎未來个頭路</span>
+                </div>
+                <p class="text-xs text-amber-200/90">客家文化職業探索 ‧ 語詞闖關大富翁</p>
+            </div>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-2">
+            <!-- 測試者編號顯示 -->
+            <div class="px-3 py-1.5 bg-blue-950/80 border border-blue-400/50 rounded-lg text-xs flex items-center gap-1.5 text-blue-100">
+                <i class="fa-solid fa-id-badge text-amber-400"></i>
+                <span>測試者：<strong id="display-tester-id" class="text-amber-300">未登入</strong></span>
+            </div>
+
+            <button onclick="openVocabDictionary()" class="px-3 py-1.5 bg-indigo-800 hover:bg-indigo-700 border border-indigo-400 rounded-lg text-xs font-bold transition flex items-center gap-1 text-white shadow">
+                <i class="fa-solid fa-book-bookmark text-amber-300"></i> 語詞寶典 (18詞)
+            </button>
+
+            <button id="btn-sound" onclick="toggleSound()" class="px-3 py-1.5 bg-red-950/80 hover:bg-red-800 border border-red-400/50 rounded-lg text-xs font-bold transition flex items-center gap-1 text-amber-100">
+                <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+                <span id="sound-text">音效: 開</span>
+            </button>
+
+            <button onclick="openRulesModal()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 border border-amber-300 rounded-lg text-xs font-bold transition flex items-center gap-1 text-red-950 shadow">
+                <i class="fa-solid fa-circle-info"></i> 玩法說明
+            </button>
+
+            <button onclick="confirmRestart()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-500 rounded-lg text-xs font-bold transition text-slate-200">
+                <i class="fa-solid fa-rotate-right"></i> 重開局
+            </button>
+        </div>
+    </header>
+
+    <!-- 主遊戲區塊 -->
+    <main class="flex-1 max-w-[1500px] w-full mx-auto p-2 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        
+        <!-- 左側控制與學習歷程區 (4 cols) -->
+        <section class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3 order-2 lg:order-1 min-w-0">
+            
+            <!-- 行動控制台 -->
+            <div class="linen-panel hakka-floral-border rounded-xl p-4 shadow-xl">
+                <div class="flex justify-between items-center border-b-2 border-indigo-900/20 pb-2 mb-3">
+                    <span class="text-xs font-black tracking-wider text-indigo-950 flex items-center gap-1">
+                        <i class="fa-solid fa-compass text-red-700"></i> 當前回合行動
+                    </span>
+                    <span id="round-indicator" class="text-xs indigo-dyed-bg text-amber-200 font-bold px-2.5 py-0.5 rounded-full border border-amber-400/40">
+                        第 1 / 25 回合
+                    </span>
+                </div>
+
+                <!-- 當前玩家資訊横幅 -->
+                <div id="current-player-banner" class="p-3 rounded-lg mb-3 flex flex-col gap-2 bg-indigo-50 border-2 border-indigo-900/30 shadow-inner">
+                    <div class="flex items-center gap-3">
+                        <div id="p-banner-avatar" class="w-12 h-12 rounded-full flex items-center justify-center text-2xl border-2 border-white shadow-md shrink-0">
+                            🧑‍🎓
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <span id="p-banner-name" class="font-black text-base text-indigo-950 truncate">玩家名稱</span>
+                                <span id="p-banner-role" class="text-[10px] px-2 py-0.5 rounded bg-red-700 text-white font-bold shrink-0">志向：AI專家</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs font-bold mt-1">
+                                <span class="text-amber-700"><i class="fa-solid fa-coins"></i> 創業金：<strong id="p-banner-money" class="text-sm">$5000</strong></span>
+                                <span class="text-indigo-800"><i class="fa-solid fa-award"></i> 信用點：<strong id="p-banner-credit" class="text-sm">10 點</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 新增：醒目顯示當前玩家所在的關卡位置 -->
+                    <div onclick="showTileModal(getCurrentPlayer().position)" class="cursor-pointer bg-amber-100/90 hover:bg-amber-200/90 border border-amber-500/60 rounded-md px-2.5 py-1.5 flex items-center justify-between text-xs transition">
+                        <div class="flex items-center gap-1.5 truncate">
+                            <span class="text-red-700 font-black shrink-0"><i class="fa-solid fa-location-dot"></i> 目前關卡：</span>
+                            <span id="p-banner-location" class="font-black text-indigo-950 truncate">#0 客庄學堂 (起點)</span>
+                        </div>
+                        <span class="text-[10px] text-amber-900 font-bold underline shrink-0 ml-1">查看詳情</span>
+                    </div>
+                </div>
+
+                <!-- 骰子與按鈕操作區 -->
+                <div class="flex flex-col items-center justify-center bg-indigo-950/5 p-3 rounded-lg border border-indigo-900/15">
+                    <div class="flex items-center gap-4 my-1.5">
+                        <div id="dice1" class="w-14 h-14 bg-white rounded-xl shadow-md border-2 border-indigo-900 flex items-center justify-center text-3xl font-black text-red-700">
+                            🎲
+                        </div>
+                        <div id="dice2" class="w-14 h-14 bg-white rounded-xl shadow-md border-2 border-indigo-900 flex items-center justify-center text-3xl font-black text-indigo-900">
+                            🎲
+                        </div>
+                    </div>
+                    <p id="dice-result-text" class="text-xs font-bold text-indigo-900 my-1">請擲骰子出發探索客庄百業！</p>
+
+                    <div class="w-full flex flex-col gap-2 mt-2">
+                        <button id="btn-roll" onclick="rollDice()" class="w-full py-2.5 bg-gradient-to-r from-red-700 to-red-800 hover:from-red-600 hover:to-red-700 text-amber-100 font-black text-base rounded-lg shadow-md border border-amber-400/60 active:scale-98 transition">
+                            <i class="fa-solid fa-dice me-1"></i> 擲骰前進 (行頭路)
+                        </button>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btn-buy-prop" onclick="actionTriggerPropertyQuiz()" disabled class="py-2 bg-indigo-800 disabled:opacity-40 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg border border-indigo-500 transition shadow-sm">
+                                <i class="fa-solid fa-store me-1"></i> 語詞闖關置產
+                            </button>
+                            <button id="btn-vocab-challenge" onclick="openVocabChallengeModal('bonus')" class="py-2 bg-amber-600 hover:bg-amber-500 text-red-950 text-xs font-black rounded-lg border border-amber-400 transition shadow-sm">
+                                <i class="fa-solid fa-lightbulb me-1"></i> 語詞探索加分
+                            </button>
+                        </div>
+
+                        <button id="btn-end-turn" onclick="endTurn()" disabled class="w-full py-2 bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-amber-100 text-xs font-bold rounded-lg border border-slate-600 transition">
+                            結束本回合 <i class="fa-solid fa-forward-step ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 玩家創業排行榜 -->
+            <div class="linen-panel rounded-xl p-3 shadow-lg border-2 border-indigo-800 flex flex-col">
+                <h3 class="text-xs font-black text-indigo-950 border-b border-indigo-900/20 pb-1.5 mb-2 flex justify-between items-center">
+                    <span><i class="fa-solid fa-users text-red-700 me-1"></i> 客庄創業家榜</span>
+                    <span class="text-[10px] text-red-700 font-bold">目標：信用 30 點 & 3 間產業</span>
+                </h3>
+                <div id="players-list-container" class="space-y-1.5 overflow-y-auto max-h-44 pr-1">
+                    <!-- JS 動態生成 -->
+                </div>
+            </div>
+
+            <!-- 學習歷程記錄 (對照文件設計維度：記錄答題次數、提示點擊、修正成功率) -->
+            <div class="indigo-dyed-bg rounded-xl p-3 text-blue-50 shadow-lg border-2 border-amber-400/60 flex flex-col">
+                <div class="flex justify-between items-center border-b border-blue-400/30 pb-1.5 mb-2">
+                    <h3 class="text-xs font-black text-amber-300 flex items-center gap-1">
+                        <i class="fa-solid fa-chart-line"></i> 語詞探索學習歷程記錄
+                    </h3>
+                    <button onclick="exportLearningLog()" class="text-[10px] bg-amber-500 hover:bg-amber-400 text-blue-950 font-black px-2 py-0.5 rounded transition">
+                        檢視明細
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center bg-blue-950/60 p-2 rounded-lg border border-blue-400/20">
+                    <div>
+                        <div class="text-[10px] text-blue-300">探索題數</div>
+                        <div id="stat-total-q" class="text-base font-black text-white">0 題</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-blue-300">答對率</div>
+                        <div id="stat-accuracy" class="text-base font-black text-emerald-400">100%</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-blue-300">鷹架提示</div>
+                        <div id="stat-hints" class="text-base font-black text-amber-300">0 次</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 客庄記事錄 -->
+            <div class="bg-slate-900 rounded-xl p-3 text-slate-200 shadow-lg border border-slate-700 flex-1 flex flex-col max-h-40">
+                <h3 class="text-xs font-bold text-amber-400 border-b border-slate-700 pb-1 mb-1.5 flex justify-between">
+                    <span><i class="fa-solid fa-scroll me-1"></i> 客庄行行記事錄</span>
+                    <span class="text-[10px] text-slate-400">即時動態</span>
+                </h3>
+                <div id="game-log" class="text-xs space-y-1 overflow-y-auto text-slate-300 leading-relaxed pr-1 flex-1">
+                    <!-- Log Entries -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 右側：客家文化大富翁棋盤 (8 cols) -->
+        <section class="lg:col-span-8 xl:col-span-9 order-1 lg:order-2 flex flex-col items-center justify-center min-w-0">
+            
+            <!-- 棋盤工具列：縮放與定位 -->
+            <div class="w-full max-w-[1000px] flex items-center justify-between gap-2 mb-2 px-1 text-blue-100">
+                <div class="text-xs font-black flex items-center gap-1.5 min-w-0">
+                    <i class="fa-solid fa-map text-amber-300"></i>
+                    <span class="truncate">客庄地圖</span>
+                    <span id="board-zoom-label" class="text-[10px] font-bold text-blue-300">100%</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="zoomBoard(-1)" title="縮小棋盤" aria-label="縮小棋盤" class="w-8 h-8 rounded-lg bg-blue-950/70 hover:bg-blue-800 border border-blue-400/50 text-amber-100 font-black transition">−</button>
+                    <button onclick="zoomBoard(0)" title="重設棋盤大小" class="px-2.5 h-8 rounded-lg bg-blue-950/70 hover:bg-blue-800 border border-blue-400/50 text-amber-100 text-[11px] font-bold transition">重設</button>
+                    <button onclick="zoomBoard(1)" title="放大棋盤" aria-label="放大棋盤" class="w-8 h-8 rounded-lg bg-blue-950/70 hover:bg-blue-800 border border-blue-400/50 text-amber-100 font-black transition">＋</button>
+                    <button onclick="centerBoardOnPlayer()" title="定位目前玩家位置" class="px-2.5 h-8 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-300 text-red-950 text-[11px] font-black transition">📍 定位</button>
+                </div>
+            </div>
+
+            <div id="board-scroll" class="board-scroll w-full max-w-[1000px] indigo-dyed-bg hakka-floral-border p-2.5 rounded-2xl shadow-2xl relative">
+                
+                <!-- 10x10 棋盤 -->
+                <div id="board-grid" class="board-grid relative w-full rounded-xl border-2 border-amber-300/70 overflow-hidden bg-amber-50">
+                    
+                    <!-- 中央客家藍染花布主視覺區 -->
+                    <div class="col-start-2 col-span-8 row-start-2 row-span-8 indigo-dyed-bg m-1.5 rounded-xl border-2 border-amber-400/80 flex flex-col items-center justify-center p-4 text-center relative overflow-hidden shadow-inner text-white">
+                        <!-- 客家桐花與藍染幾何裝飾 -->
+                        <div class="absolute top-2 left-2 text-2xl opacity-30">🌸</div>
+                        <div class="absolute top-2 right-2 text-2xl opacity-30">🏮</div>
+                        <div class="absolute bottom-2 left-2 text-2xl opacity-30">🏮</div>
+                        <div class="absolute bottom-2 right-2 text-2xl opacity-30">🌸</div>
+
+                        <!-- 角色頭像列（情境導入角色呈現） -->
+                        <div class="flex items-center justify-center gap-2 mb-2 bg-blue-950/60 px-3 py-1.5 rounded-full border border-blue-400/30">
+                            <span title="先生 (老師)" class="board-hero-avatar">🦉</span>
+                            <span title="𠊎 (小石虎 - AI專家)" class="board-hero-avatar">🐆</span>
+                            <span title="阿凱 (台灣黑熊 - 電競手)" class="board-hero-avatar">🐻</span>
+                            <span title="阿梅 (梅花鹿 - 化妝師)" class="board-hero-avatar">🦌</span>
+                            <span title="阿龍 (山豬阿弟 - 大廚師)" class="board-hero-avatar">🐗</span>
+                        </div>
+
+                        <h2 class="board-hero-title font-black tracking-widest text-amber-300 font-serif-tc drop-shadow">
+                            𠊎未來个頭路
+                        </h2>
+                        <p class="board-hero-slogan font-bold tracking-wider text-blue-100 bg-red-800/90 px-3 py-1 rounded-full border border-amber-300/50 mt-1.5 shadow">
+                            「行行出狀元！愛認真，肯打拚，做哪行都會出頭天。」
+                        </p>
+                        
+                        <!-- 中央兩大牌組：客語語詞探索卡 & 客家諺語/情境卡 -->
+                        <div class="flex gap-4 mt-4 z-10">
+                            <!-- 語詞探索卡牌 -->
+                            <div onclick="openVocabChallengeModal('deck')" class="board-hero-card bg-gradient-to-b from-red-700 to-red-900 text-amber-100 rounded-xl border-2 border-amber-300 shadow-lg p-2 flex flex-col items-center justify-between cursor-pointer hover:scale-105 transition group">
+                                <span class="board-hero-card-label font-black border-b border-amber-300/40 w-full text-center pb-0.5">語詞探索</span>
+                                <i class="fa-solid fa-magnifying-glass-chart board-hero-card-icon text-amber-300 group-hover:rotate-12 transition"></i>
+                                <span class="board-hero-card-hint font-bold text-amber-200">點擊抽題闖關</span>
+                            </div>
+
+                            <!-- 客家諺語與情境卡 -->
+                            <div onclick="previewProverbCard()" class="board-hero-card bg-gradient-to-b from-blue-800 to-indigo-950 text-amber-100 rounded-xl border-2 border-amber-300 shadow-lg p-2 flex flex-col items-center justify-between cursor-pointer hover:scale-105 transition group">
+                                <span class="board-hero-card-label font-black border-b border-amber-300/40 w-full text-center pb-0.5">客庄錦囊</span>
+                                <i class="fa-solid fa-scroll board-hero-card-icon text-sky-300 group-hover:scale-110 transition"></i>
+                                <span class="board-hero-card-hint font-bold text-sky-200">老古人言智慧</span>
+                            </div>
+                        </div>
+
+                        <p class="board-hero-desc text-blue-200/90 mt-3 max-w-xs leading-snug">
+                            抵達各行各業地標時，只要答對<strong class="text-amber-300">「客語語詞探索」</strong>題目，即可順利創業置產並獲得信用點數！
+                        </p>
+                    </div>
+
+                    <!-- 36 個外圍棋盤格由 JS 動態注入 -->
+                    <div id="board-tiles-container" class="contents"></div>
+
+                </div>
+
+            </div>
+
+            <p id="board-scroll-hint" class="hidden text-[11px] text-blue-200/90 mt-2 text-center">
+                <i class="fa-solid fa-arrows-left-right"></i> 可左右滑動棋盤查看完整地圖，或用上方「＋」放大地圖
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- 彈窗 0：測試者登入 (對照文件：登入只需輸入號碼即可開始，以便記錄) -->
+    <div id="modal-login" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-6 text-center">
+            <div class="w-16 h-16 indigo-dyed-bg rounded-full flex items-center justify-center text-3xl mx-auto mb-3 border-2 border-amber-400 shadow-lg">
+                🏮
+            </div>
+            <h2 class="text-2xl font-black text-indigo-950 font-serif-tc">客庄行行大富翁</h2>
+            <p class="text-sm font-bold text-red-700 mt-1">《𠊎未來个頭路》數位互動學習桌遊</p>
+            
+            <div class="my-5 text-left bg-indigo-50 p-4 rounded-xl border border-indigo-200">
+                <label for="input-tester-number" class="block text-xs font-black text-indigo-950 mb-1.5">
+                    <i class="fa-solid fa-user-check text-red-700 me-1"></i> 請輸入測試者編號 / 座號：
+                </label>
+                <input type="text" id="input-tester-number" placeholder="例如：01 或 S102" value="01"
+                    class="w-full px-3 py-2.5 rounded-lg border-2 border-indigo-300 focus:border-red-700 focus:outline-none font-bold text-indigo-950 text-base bg-white">
+                <p class="text-[11px] text-slate-600 mt-1.5">
+                    系統將自動記錄您的「語詞探索」答題歷程、提示點擊次數與修正成功率。
+                </p>
+            </div>
+
+            <button onclick="startWithTesterId()" class="w-full py-3 bg-gradient-to-r from-red-700 to-red-800 hover:from-red-600 hover:to-red-700 text-amber-100 font-black rounded-xl text-base shadow-lg border border-amber-400 transition">
+                進入客庄開始探索 <i class="fa-solid fa-arrow-right ms-1"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 彈窗 1：語詞探索闖關核心介面 (即時回饋 + 教學鷹架提示) -->
+    <div id="modal-quiz" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="linen-panel hakka-floral-border max-w-lg w-full rounded-2xl shadow-2xl p-5 relative">
+            
+            <!-- 頂部標籤 -->
+            <div class="flex justify-between items-center border-b-2 border-indigo-900/20 pb-2.5 mb-3">
+                <div class="flex items-center gap-2">
+                    <span id="quiz-badge" class="text-xs font-black px-2.5 py-1 rounded-full indigo-dyed-bg text-amber-300 border border-amber-400/50">
+                        語詞探索闖關
+                    </span>
+                    <span id="quiz-reward-tag" class="text-xs font-bold text-red-700">
+                        答對可置產並獲信用 +2 點！
+                    </span>
+                </div>
+                <button onclick="closeQuizModal(false)" class="text-slate-500 hover:text-red-700 font-bold text-lg">✕</button>
+            </div>
+
+            <!-- 情境對話/題目區 -->
+            <div class="bg-indigo-950 text-white p-4 rounded-xl mb-4 shadow-inner border border-indigo-700 relative">
+                <div class="flex items-center gap-2 text-xs text-amber-300 font-bold mb-1">
+                    <span id="quiz-speaker-avatar" class="text-base">👨‍🏫</span>
+                    <span id="quiz-speaker-name">先生（老師）提問：</span>
+                </div>
+                <p id="quiz-question-text" class="text-base md:text-lg font-bold leading-relaxed text-amber-50">
+                    題目載入中...
+                </p>
+                
+                <!-- 客語發音朗讀按鈕 (Web Speech API / 模擬音頻提示) -->
+                <button onclick="speakHakkaHint()" class="mt-2.5 inline-flex items-center gap-1.5 text-xs bg-blue-800 hover:bg-blue-700 text-amber-200 px-3 py-1 rounded-full border border-blue-400/40 transition">
+                    <i class="fa-solid fa-volume-high"></i> 聽取語音 / 拼音線索
+                </button>
+            </div>
+
+            <!-- 四選一選項區 -->
+            <div id="quiz-options-container" class="space-y-2.5 mb-4">
+                <!-- 選項由 JS 動態產生 -->
+            </div>
+
+            <!-- 教學鷹架提示區 (Scaffolding Hint) -->
+            <div id="quiz-hint-box" class="hidden mb-3 p-3 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs">
+                <div class="font-black text-amber-900 flex items-center gap-1 mb-1">
+                    <i class="fa-solid fa-lightbulb text-amber-600"></i> 學習密技提示：
+                </div>
+                <p id="quiz-hint-text" class="leading-relaxed font-medium"></p>
+            </div>
+
+            <!-- 即時回饋區 (Immediate Feedback) -->
+            <div id="quiz-feedback-box" class="hidden mb-3 p-3 rounded-xl text-xs font-bold">
+                <!-- 答對或答錯的即時解析 -->
+            </div>
+
+            <!-- 底部按鈕列 -->
+            <div class="flex justify-between items-center pt-2 border-t border-slate-300">
+                <button id="btn-request-hint" onclick="showQuizHint()" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-red-950 font-black text-xs rounded-lg shadow-sm flex items-center gap-1 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 需要提示 (鷹架)
+                </button>
+
+                <button id="btn-quiz-continue" onclick="finishQuizAndProceed()" class="hidden px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs rounded-lg shadow transition">
+                    確認並領取獎勵 <i class="fa-solid fa-check ms-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗 2：語詞探索寶典 (完整呈現文件中 18 組語詞、拼音與釋義) -->
+    <div id="modal-dictionary" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="linen-panel hakka-floral-border max-w-2xl w-full rounded-2xl shadow-2xl p-6 relative max-h-[85vh] flex flex-col">
+            <div class="flex justify-between items-center border-b-2 border-indigo-900/20 pb-3 mb-3">
+                <div>
+                    <h2 class="text-xl font-black text-indigo-950 font-serif-tc flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-red-700"></i> 《𠊎未來个頭路》語詞探索寶典
+                    </h2>
+                    <p class="text-xs text-slate-600 mt-0.5">點選任一語詞卡片可查看四縣腔拼音與情境例句</p>
+                </div>
+                <button onclick="closeModal('modal-dictionary')" class="text-slate-600 hover:text-red-700 font-bold text-xl">✕</button>
+            </div>
+
+            <!-- 語詞網格 -->
+            <div id="dictionary-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1">
+                <!-- 由 JS 填入 18 組語詞 -->
+            </div>
+
+            <!-- 重點句型一覽 -->
+            <div class="mt-3 p-3 rounded-xl indigo-dyed-bg text-white text-xs border border-amber-400/50">
+                <div class="font-black text-amber-300 mb-1">📌 課文三大核心句型：</div>
+                <ul class="space-y-1 text-blue-100">
+                    <li>1. <strong>𠊎愛做（ ），因為（ ）。</strong> — 表達個人志向與原因</li>
+                    <li>2. <strong>請問做（ ），麼个盡重要呢？（ ）盡重要。</strong> — 詢問職場核心價值</li>
+                    <li>3. <strong>無論係（ ），抑係（ ），都愛（ ）。</strong> — 無條件選擇複句</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗 3：客庄錦囊 / 客家諺語卡 -->
+    <div id="modal-proverb" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-6 text-center">
+            <span id="proverb-badge" class="text-xs font-black px-3 py-1 rounded-full bg-red-700 text-amber-100">客庄錦囊</span>
+            <h3 id="proverb-title" class="text-xl font-black text-indigo-950 mt-3 font-serif-tc">老古人言智慧</h3>
+            <div class="my-4 p-4 rounded-xl indigo-dyed-bg text-amber-100 border border-amber-400/60 shadow-inner">
+                <p id="proverb-hakka" class="text-base font-black text-amber-300 leading-relaxed mb-2"></p>
+                <p id="proverb-desc" class="text-xs text-blue-100 leading-relaxed"></p>
+            </div>
+            <button onclick="resolveProverbEffect()" class="w-full py-2.5 bg-red-700 hover:bg-red-600 text-amber-100 font-black rounded-xl text-sm shadow transition">
+                領受祝福並繼續
+            </button>
+        </div>
+    </div>
+
+    <!-- 彈窗 4：地標詳情檢視 / 抵達關卡自動導覽互動視窗 -->
+    <div id="modal-tile" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-6 relative">
+            <button onclick="closeTileAndContinue()" class="absolute top-3 right-3 text-slate-600 hover:text-red-700 font-bold text-lg">✕</button>
+            <div class="text-center pb-3 mb-3 border-b-2 border-indigo-900/20">
+                <div id="tile-modal-icon" class="w-14 h-14 indigo-dyed-bg rounded-full flex items-center justify-center text-2xl text-amber-300 mx-auto mb-2 border-2 border-amber-400 shadow">
+                    <i class="fa-solid fa-landmark"></i>
+                </div>
+                <span id="tile-modal-tag" class="text-xs font-black px-3 py-0.5 rounded-full bg-red-700 text-amber-100">抵達客庄關卡</span>
+                <h3 id="tile-modal-title" class="text-2xl font-black text-indigo-950 mt-1.5 font-serif-tc">地標名稱</h3>
+            </div>
+            <div id="tile-modal-body" class="space-y-2.5 text-xs text-slate-800"></div>
+            <div id="tile-modal-actions" class="mt-5 flex gap-2 justify-end"></div>
+        </div>
+    </div>
+
+    <!-- 彈窗 5：遊戲規則說明 -->
+    <div id="modal-rules" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="linen-panel hakka-floral-border max-w-lg w-full rounded-2xl shadow-2xl p-6 relative max-h-[85vh] overflow-y-auto">
+            <button onclick="closeModal('modal-rules')" class="absolute top-3 right-3 text-slate-600 hover:text-red-700 font-bold text-lg">✕</button>
+            <h2 class="text-xl font-black text-indigo-950 border-b-2 border-indigo-900/20 pb-2 mb-3 font-serif-tc">
+                🏮 《客庄行行大富翁》遊戲規則
+            </h2>
+            <div class="space-y-3 text-xs leading-relaxed text-slate-800">
+                <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200">
+                    <h3 class="font-black text-indigo-950 text-sm mb-1">🏆 勝利條件</h3>
+                    <p>阿明叔說：「<strong>信用排第一。做頭路摎做人共樣，愛講信用。</strong>」</p>
+                    <ul class="list-disc list-inside mt-1 space-y-1 font-bold text-red-800">
+                        <li>累積 <strong>信用點數達 30 點</strong> 且擁有至少 <strong>3 間產業</strong>，立即榮登「客庄創業狀元」獲勝！</li>
+                        <li>或於 25 回合結束時，綜合「信用點數 × 100 + 創業金」最高者獲勝。</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-black text-indigo-950 text-sm mb-1">🔍 語詞探索與置產機制</h3>
+                    <p>當您抵達無主的各行業地標（如電競館、AI中心、美妝坊、客家餐廳等），必須先挑戰一題<strong>《𠊎未來个頭路》客語語詞探索題</strong>！答對即可順利投資置產，並額外獲得 <strong>+2 信用點</strong>。</p>
+                </div>
+                <div>
+                    <h3 class="font-black text-indigo-950 text-sm mb-1">💡 學習鷹架與即時回饋</h3>
+                    <p>作答時若不確定詞義，可點擊<strong>「需要提示」</strong>查看四縣腔拼音與課文線索；答題後會立即顯示詳細解析，並將您的學習表現記錄於左側「學習歷程記錄」看板中。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗 6：勝利結算畫面 -->
+    <div id="modal-victory" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="linen-panel hakka-floral-border max-w-md w-full rounded-2xl shadow-2xl p-6 text-center">
+            <div class="w-16 h-16 indigo-dyed-bg rounded-full flex items-center justify-center text-3xl mx-auto mb-3 border-2 border-amber-400 shadow-lg">
+                🏆
+            </div>
+            <h2 class="text-2xl font-black text-indigo-950 font-serif-tc">行行出狀元！</h2>
+            <p id="winner-name-text" class="text-lg font-black text-red-700 my-1.5">玩家獲勝！</p>
+            <p id="winner-reason-text" class="text-xs text-slate-700 mb-4">成功以信用與實力開創未來頭路！</p>
+            <div id="winner-stats" class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 text-xs text-left mb-5 space-y-1.5 font-bold text-indigo-950"></div>
+            <button onclick="location.reload()" class="w-full py-3 bg-red-700 hover:bg-red-600 text-amber-100 font-black rounded-xl text-sm shadow-lg">
+                再玩一局探索更多語詞
+            </button>
+        </div>
+    </div>
+
+    <!-- 手機／平板專用底部操作列：不必捲動也能擲骰與結束回合 -->
+    <div id="mobile-action-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t-2 border-amber-500 text-white px-2 pt-2 shadow-[0_-6px_20px_rgba(0,0,0,0.45)]" style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));">
+        <div class="flex items-center gap-2 max-w-3xl mx-auto">
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1 text-xs font-black truncate">
+                    <span id="m-avatar" class="shrink-0">🐆</span>
+                    <span id="m-name" class="truncate">小石虎</span>
+                    <span id="m-location" class="text-[10px] text-blue-300 font-bold truncate">#0 客庄學堂</span>
+                </div>
+                <div class="flex items-center gap-2.5 text-[11px] font-bold mt-0.5">
+                    <span class="text-amber-300"><i class="fa-solid fa-coins me-0.5"></i>$<span id="m-money">5000</span></span>
+                    <span class="text-blue-300"><i class="fa-solid fa-award me-0.5"></i><span id="m-credit">10</span> 點</span>
+                    <span id="m-dice" class="text-slate-400 truncate">🎲 等待擲骰</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="m-btn-roll" onclick="rollDice()" class="px-3 h-10 rounded-xl bg-gradient-to-r from-red-700 to-red-800 hover:from-red-600 hover:to-red-700 disabled:opacity-40 text-amber-100 text-xs font-black border border-amber-400/60 shadow transition">
+                    <i class="fa-solid fa-dice me-1"></i>擲骰
+                </button>
+                <button id="m-btn-bonus" onclick="openVocabChallengeModal('bonus')" class="px-2.5 h-10 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-red-950 text-xs font-black border border-amber-300 shadow transition">
+                    <i class="fa-solid fa-lightbulb"></i> 加分
+                </button>
+                <button id="m-btn-end" onclick="endTurn()" class="px-2.5 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-100 text-xs font-bold border border-slate-500 transition">
+                    結束 <i class="fa-solid fa-forward-step"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 核心引擎 -->
+    <script>
+        /* ==================== 1. 《𠊎未來个頭路》語詞探索資料庫 (完整18詞) ==================== */
+        const HAKKA_VOCABULARY = [
+            { id: 1, word: '先生', pinyin: 'xinˊ sangˊ', meaning: '老師', example: '先生在輔導活動課，請同學表演各行業。' },
+            { id: 2, word: '揣', pinyin: 'tonˇ', meaning: '猜', example: '請同學表演各行業分大家揣（猜）。' },
+            { id: 3, word: '生趣', pinyin: 'senˊ qi', meaning: '有趣', example: '阿龍做廚師，實在還生趣（有趣）！' },
+            { id: 4, word: '頭路', pinyin: 'teuˇ lu', meaning: '工作、職業', example: '大家未來想愛做麼个頭路（工作）？' },
+            { id: 5, word: '擎手', pinyin: 'kiaˇ suˋ', meaning: '舉手', example: '阿凱擎手（舉手）先講出他的夢想。' },
+            { id: 6, word: '𠊎', pinyin: 'ngaiˇ', meaning: '我', example: '𠊎（我）愛做遊戲電競手。' },
+            { id: 7, word: '電競手', pinyin: 'tien gin suˋ', meaning: '電子競技選手', example: '𠊎愛做遊戲電競手，因為𠊎盡好打電動。' },
+            { id: 8, word: '盡', pinyin: 'qin', meaning: '很、非常、最', example: '請問做頭路，麼个盡（最）重要呢？' },
+            { id: 9, word: '跈等', pinyin: 'tenˇ denˋ', meaning: '跟著、隨著', example: '教人愛跈等（隨著）時代行！' },
+            { id: 10, word: '靚靚', pinyin: 'jiangˊ jiangˊ', meaning: '美麗、漂亮', example: '摎人打扮到靚靚（美美的），自家乜歡喜！' },
+            { id: 11, word: '行行出狀元', pinyin: 'hongˇ hongˇ cudˋ cong ngienˇ', meaning: '不論從事何種行業，皆能有所成就', example: '先生鼓勵大家：行行出狀元！' },
+            { id: 12, word: '出頭天', pinyin: 'cudˋ teuˇ tienˊ', meaning: '有出息、出人頭地', example: '愛認真，肯打拚，做哪行都會出頭天。' },
+            { id: 13, word: '佢', pinyin: 'giˇ', meaning: '他 / 她', example: '請阿明叔來分享佢（他）創業个經驗。' },
+            { id: 14, word: '摎', pinyin: 'lauˊ', meaning: '和、與、幫', example: '做頭路摎（和）做人共樣，愛講信用。' },
+            { id: 15, word: '無毋著', pinyin: 'moˇ mˇ cog', meaning: '沒有錯、正確無誤', example: '先生說：無毋著（沒有錯），都要讀書！' },
+            { id: 16, word: '抑係', pinyin: 'ia he', meaning: '或是、還是', example: '無論係做AI專家，抑係（或是）做廚師。' },
+            { id: 17, word: '頭擺', pinyin: 'teuˇ baiˋ', meaning: '以前、從前', example: '讀書正學得著頭擺人（以前人）个經驗。' },
+            { id: 18, word: '敢去就一擔樵，毋敢去就屋下愁', pinyin: 'gamˋ hi qiu idˋ damˊ ceuˇ，mˇ gamˋ hi qiu vugˋ kaˊ seuˇ', meaning: '勇於接受考驗就有收穫；否則只能待在家裡發愁', example: '老古人講這句諺語，勉勵大家要有決心！' }
+        ];
+
+        /* ==================== 2. 語詞探索闖關題庫 (緊扣課文語詞與句型) ==================== */
+        const VOCAB_QUIZ_BANK = [
+            {
+                vocabId: 4,
+                speaker: '先生（老師）',
+                avatar: '👨‍🏫',
+                question: '課文中「大家未來想愛做麼个『頭路』？」，請問客語「頭路〔teuˇ lu〕」是什麼意思？',
+                options: ['工作、職業', '馬路、街道', '走路的方向', '最前面的路'],
+                answer: 0,
+                hint: '拼音〔teuˇ lu〕，在客語中常說「做頭路」，也就是就業、上班的意思喔！',
+                explanation: '「頭路〔teuˇ lu〕」在客語中就是「工作、職業」的意思。'
+            },
+            {
+                vocabId: 5,
+                speaker: '旁白',
+                avatar: '📢',
+                question: '課文中「阿凱『擎手』先講」，請問客語「擎手〔kiaˇ suˋ〕」的動作是什麼？',
+                options: ['拍手鼓掌', '舉手發言', '雙手抱胸', '揮手道別'],
+                answer: 1,
+                hint: '拼音〔kiaˇ suˋ〕，「擎」有向上舉起、拿著的意思。課堂上想發言時要先做這個動作！',
+                explanation: '「擎手〔kiaˇ suˋ〕」即是「舉手」的意思。'
+            },
+            {
+                vocabId: 2,
+                speaker: '先生（老師）',
+                avatar: '👨‍🏫',
+                question: '「先生在輔導活動課，請同學表演各行業分大家『揣』。」句中的「揣〔tonˇ〕」是什麼意思？',
+                options: ['猜一猜', '稱讚', '模仿', '記錄'],
+                answer: 0,
+                hint: '拼音〔tonˇ〕，同學在台上比手畫腳表演消防員、廚師，讓台下的大家來「猜」是什麼職業！',
+                explanation: '「揣〔tonˇ〕」在客語中是「猜」的意思。'
+            },
+            {
+                vocabId: 9,
+                speaker: '𠊎（AI專家）',
+                avatar: '🤖',
+                question: '「𠊎想做AI專家，教人愛『跈等』時代行！」請問「跈等〔tenˇ denˋ〕」是什麼意思？',
+                options: ['超越、領先', '跟著、隨著', '等待、盼望', '回頭看'],
+                answer: 1,
+                hint: '拼音〔tenˇ denˋ〕，科技日新月異，我們要「跟著」時代的腳步前進！',
+                explanation: '「跈等〔tenˇ denˋ〕」意為「跟著、隨著」。'
+            },
+            {
+                vocabId: 10,
+                speaker: '阿梅（化妝師）',
+                avatar: '💄',
+                question: '阿梅說：「𠊎愛做化妝師，摎人打扮到『靚靚』！」請問「靚靚〔jiangˊ jiangˊ〕」的意思是？',
+                options: ['乾乾淨淨', '整整齊齊', '美麗、漂亮', '非常帥氣'],
+                answer: 2,
+                hint: '拼音〔jiangˊ jiangˊ〕，化妝師的專長就是把大家打扮得漂漂亮亮的！',
+                explanation: '「靚靚〔jiangˊ jiangˊ〕」在客語中形容「美麗、漂亮」。'
+            },
+            {
+                vocabId: 14,
+                speaker: '阿明叔',
+                avatar: '💼',
+                question: '阿明叔說：「做頭路『摎』做人共樣，愛講信用。」請問「摎〔lauˊ〕」在這裡是什麼意思？',
+                options: ['和、與', '比不上', '分開', '忘記'],
+                answer: 0,
+                hint: '拼音〔lauˊ〕，這裡作連接詞使用，表示工作「和」做人是一樣的道理。',
+                explanation: '「摎〔lauˊ〕」可作介詞或連詞，意為「和、與、幫」。'
+            },
+            {
+                vocabId: 15,
+                speaker: '先生（老師）',
+                avatar: '👨‍🏫',
+                question: '老師贊同阿明叔的話時說：「『無毋著』，無論係做AI專家，抑係做廚師，都愛讀書。」請問「無毋著〔moˇ mˇ cog〕」是？',
+                options: ['沒有錯、正確無誤', '不要緊、沒關係', '不應該這樣', '找不到方向'],
+                answer: 0,
+                hint: '拼音〔moˇ mˇ cog〕，「毋著」是錯的意思，前面加上「無」，負負得正！',
+                explanation: '「無毋著〔moˇ mˇ cog〕」即「沒有錯、正確無誤」。'
+            },
+            {
+                vocabId: 16,
+                speaker: '先生（老師）',
+                avatar: '👨‍🏫',
+                question: '句型「無論係做AI專家，『抑係』做廚師，都愛讀書。」中，「抑係〔ia he〕」相當於華語的哪個連接詞？',
+                options: ['或是、還是', '因為、所以', '雖然、但是', '不但、而且'],
+                answer: 0,
+                hint: '拼音〔ia he〕，用於列舉不同職業的選擇複句中，代表「或者、或是」。',
+                explanation: '「抑係〔ia he〕」是四縣腔常見的選擇連接詞，表示「或是」。'
+            },
+            {
+                vocabId: 17,
+                speaker: '先生（老師）',
+                avatar: '👨‍🏫',
+                question: '「讀書正學得著『頭擺』人个經驗。」請問客語「頭擺〔teuˇ baiˋ〕」指的是什麼時候？',
+                options: ['以前、從前', '未來、以後', '現在、當下', '明年春天'],
+                answer: 0,
+                hint: '拼音〔teuˇ baiˋ〕，書本裡記載了前人的智慧，所以讀書能學到「以前」人的經驗。',
+                explanation: '「頭擺〔teuˇ baiˋ〕」意為「以前、從前」。'
+            },
+            {
+                vocabId: 3,
+                speaker: '旁白',
+                avatar: '📢',
+                question: '「阿忠做救火个消防員，阿龍做廚師，實在還『生趣』！」請問「生趣〔senˊ qi〕」的意思是？',
+                options: ['很生氣', '很有趣', '很緊張', '很辛苦'],
+                answer: 1,
+                hint: '拼音〔senˊ qi〕，同學們在台上表演各種職業，大家看得津津有味，覺得非常「有趣」！',
+                explanation: '「生趣〔senˊ qi〕」在客語中是「有趣」的意思，不是生氣喔！'
+            },
+            {
+                vocabId: 8,
+                speaker: '阿凱',
+                avatar: '🎮',
+                question: '阿凱問阿明叔：「請問做頭路，麼个『盡』重要呢？」句中的副詞「盡〔qin〕」是什麼意思？',
+                options: ['最、極為', '稍微、一點點', '全部結束', '盡力而為'],
+                answer: 0,
+                hint: '拼音〔qin〕，阿明叔回答「信用排第一」，所以阿凱問的是什麼「最」重要！',
+                explanation: '「盡〔qin〕」在客語中作程度副詞，表示「最、很、極為」。'
+            },
+            {
+                vocabId: 13,
+                speaker: '旁白',
+                avatar: '📢',
+                question: '「請化妝品專家阿明叔來分享『佢』創業个經驗。」請問「佢〔giˇ〕」是哪個人稱代名詞？',
+                options: ['他 / 她', '我', '你', '大家'],
+                answer: 0,
+                hint: '拼音〔giˇ〕，「𠊎」是我，「佢」則是第三人稱「他/她」。',
+                explanation: '「佢〔giˇ〕」是客語第三人稱代名詞「他」或「她」。'
+            },
+            {
+                vocabId: 18,
+                speaker: '先生（老師）',
+                avatar: '👨‍🏫',
+                question: '客家諺語「敢去就一擔樵，毋敢去就屋下愁」主要在勉勵我們什麼精神？',
+                options: ['勇於出去接受考驗與打拚就會有收穫', '每天待在家裡才不會遇到危險', '上山砍柴是最賺錢的行業', '遇到困難時要多發愁思考'],
+                answer: 0,
+                hint: '「一擔樵」代表一擔木柴（收穫），「屋下愁」代表在家裡發愁。鼓勵大家勇敢踏出第一步！',
+                explanation: '這句客家諺語勉勵大家要有決心與勇氣去接受考驗，肯打拚就會有收穫！'
+            }
+        ];
+
+        /* ==================== 3. 客家文化棋盤 36 格地標設定 (含豐富文化建築導覽介紹) ==================== */
+        const BOARD_TILES = [
+            // 上排 (0 to 9)
+            { id: 0, name: '客庄學堂 (起點)', type: 'start', basePrice: 0, rent: 0, color: 'bg-red-800 text-amber-100', icon: 'fa-school', desc: '經過領創業金 $500 & 信用 +1', intro: '客家人向來重視「晴耕雨讀」的教育精神。客庄學堂是培育各行各業人才的起點，先生（老師）在這裡引導大家探索未來的「頭路（工作）」！' },
+            { id: 1, name: '伯公廟老街', type: 'property', basePrice: 300, group: 'hakka', rent: 80, icon: 'fa-torii-gate', roleHint: '傳統文化街區', intro: '「伯公」是客家人對土地公的親切稱呼。伯公廟通常建於庄頭庄尾的大樹下，守護著客庄居民的生活與商業繁榮，是凝聚庄民情感的信仰中心。' },
+            { id: 2, name: '語詞探索', type: 'quiz_tile', color: 'bg-indigo-800 text-amber-200', icon: 'fa-magnifying-glass', desc: '挑戰客語詞語', intro: '歡迎來到客語學習驛站！透過《𠊎未來个頭路》情境對話中的核心語詞，認識道地的四縣腔客語拼音與詞義。' },
+            { id: 3, name: '客家藍染工坊', type: 'property', basePrice: 400, group: 'hakka', rent: 100, icon: 'fa-shirt', roleHint: '傳統工藝傳承', intro: '客家先民就地取材，利用山區常見的「大菁」植物發酵製靛，染出樸實耐穿的藍衫。如今藍染工藝結合現代設計，展現獨特的客庄美學！' },
+            { id: 4, name: '阿龍客家餐廳', type: 'property', basePrice: 800, group: 'food', rent: 180, icon: 'fa-utensils', roleHint: '阿龍廚師的夢想', intro: '課文中阿龍夢想成為大廚師！客家料理講究「鹹、香、肥」，如薑絲大腸、客家小炒與梅干扣肉，都是展現客家人勤儉好客的文化佳餚。' },
+            { id: 5, name: '義民廟祈福', type: 'blessing', fee: 0, desc: '祈求平安，信用 +2 點', icon: 'fa-hands-praying', intro: '褒忠義民廟是台灣客家人最核心的精神堡壘，紀念保衛鄉土的義民先烈。秉持忠義與誠信精神，在此祈福可獲得滿滿正能量與信用點數！' },
+            { id: 6, name: '油紙傘文創館', type: 'property', basePrice: 500, group: 'hakka', rent: 120, icon: 'fa-umbrella', roleHint: '美濃傳統工藝', intro: '客語中「油紙」與「有子」諧音，象徵多子多孫；圓形傘面代表「圓滿」，竹骨則寓意「節節高升」，是客家文化中最具代表性的祝福工藝品。' },
+            { id: 7, name: '客庄錦囊', type: 'proverb_tile', color: 'bg-amber-600 text-red-950', icon: 'fa-scroll', desc: '抽取諺語錦囊', intro: '客家諺語蘊含「頭擺人（以前人）」累積的生活哲學與處世智慧。抽取一張客庄錦囊，看看老古人言帶給你什麼啟發吧！' },
+            { id: 8, name: '擂茶體驗茶坊', type: 'property', basePrice: 600, group: 'food', rent: 140, icon: 'fa-mug-hot', roleHint: '客庄特色飲食', intro: '「擂」是研磨的意思。將茶葉、芝麻、花生等穀物放入陶製擂缽中，以番石榴木棒研磨成粉後沖泡，既能解渴又能補充體力，展現客家人熱情待客之道。' },
+            { id: 9, name: '輔導活動室', type: 'rest', desc: '分享職業志向，休息一回合', icon: 'fa-chalkboard-user', intro: '就像課文中先生在輔導活動課請大家表演各行業分大家「揣（猜）」一樣，在這裡停下腳步思考自己的興趣與未來志向吧！' },
+
+            // 右排 (10 to 17)
+            { id: 10, name: '阿梅美妝造型坊', type: 'property', basePrice: 900, group: 'beauty', rent: 200, icon: 'fa-wand-magic-sparkles', roleHint: '摎人打扮到靚靚', intro: '阿梅的志向是當化妝師，希望「摎人打扮到靚靚（幫人打扮得美美的），自家乜歡喜！」用專業美學帶給人們自信與快樂。' },
+            { id: 11, name: '語詞探索', type: 'quiz_tile', color: 'bg-indigo-800 text-amber-200', icon: 'fa-magnifying-glass', desc: '挑戰客語詞語', intro: '語言是文化的載體！在這個關卡中，你將透過語詞探索挑戰，更加熟練客語日常對話與句型表達。' },
+            { id: 12, name: '時尚服飾設計室', type: 'property', basePrice: 800, group: 'beauty', rent: 180, icon: 'fa-vest-patches', roleHint: '客家花布新時尚', intro: '結合傳統大紅牡丹客家花布與現代剪裁設計，讓老一輩記憶中的「花布被面」華麗轉身，成為國際舞台上亮眼的時尚元素！' },
+            { id: 13, name: '阿明叔生技公司', type: 'property', basePrice: 1200, group: 'beauty', rent: 260, icon: 'fa-flask', roleHint: '化妝品創新發展', intro: '化妝品專家阿明叔在這裡運用簡報、相片與影片推廣創新產品。他提醒大家：「信用排第一，做頭路摎做人共樣，愛講信用！」' },
+            { id: 14, name: '客庄轉運站', type: 'tax', fee: 150, desc: '交通費 $150', icon: 'fa-bus', intro: '連結各個客庄聚落與現代都市的交通樞紐，讓青年返鄉創業與文化交流更加便捷順暢。' },
+            { id: 15, name: '客家電視攝影棚', type: 'property', basePrice: 1000, group: 'media', rent: 220, icon: 'fa-video', roleHint: '推廣客語文化', intro: '透過現代影視媒體製作客語戲劇、新聞與兒少節目，讓世界各地都能聽見優美的客語，認識多元豐富的客家生活面貌。' },
+            { id: 16, name: '客庄錦囊', type: 'proverb_tile', color: 'bg-amber-600 text-red-950', icon: 'fa-scroll', desc: '抽取諺語錦囊', intro: '「敢去就一擔樵，毋敢去就屋下愁！」抽取一張客庄錦囊，獲得前人智慧的祝福與創業助力。' },
+            { id: 17, name: '消防救災英雄隊', type: 'property', basePrice: 900, group: 'service', rent: 200, icon: 'fa-fire-extinguisher', roleHint: '阿忠的救火志向', intro: '課文中阿忠扮演救火的消防員，守護家園安全！消防隊員無畏艱難、衝鋒陷陣，是最令人敬佩的社會守護者。' },
+
+            // 下排 (18 to 27)
+            { id: 18, name: '信用考核所', type: 'jail', desc: '失信檢討，暫停一回合', icon: 'fa-scale-balanced', intro: '阿明叔強調「信用排第一，當然乜還愛有敬業精神」。在這裡進行職場倫理與信用反思，整頓好心態再重新出發！' },
+            { id: 19, name: '客家山歌音樂廳', type: 'property', basePrice: 700, group: 'media', rent: 160, icon: 'fa-music', roleHint: '傳統八音與山歌', intro: '客家山歌起源於先民在山林採茶工作時的對唱，曲調高亢悠揚；搭配嗩吶、二胡等「客家八音」，展現深厚的音樂藝術底蘊。' },
+            { id: 20, name: '語詞探索', type: 'quiz_tile', color: 'bg-indigo-800 text-amber-200', icon: 'fa-magnifying-glass', desc: '挑戰客語詞語', intro: '「行行出狀元！」只要肯認真學習，每一個語詞都是開啟客家文化大門的鑰匙。準備好接受語詞挑戰了嗎？' },
+            { id: 21, name: '竹編工藝傳習所', type: 'property', basePrice: 600, group: 'hakka', rent: 140, icon: 'fa-basket-shopping', roleHint: '頭擺人的智慧', intro: '客家人善用山林竹材編織竹篩、竹籃與斗笠，既環保又耐用，充分體現客家族群愛物惜物、順應自然的環保智慧。' },
+            { id: 22, name: '阿凱電競競技館', type: 'property', basePrice: 1300, group: 'tech', rent: 280, icon: 'fa-gamepad', roleHint: '盡好打電動的電競手', intro: '阿凱在課堂上第一個「擎手（舉手）」說：「𠊎愛做遊戲電競手，因為𠊎盡好打電動！」把興趣轉化為專業競技實力，同樣能出頭天！' },
+            { id: 23, name: '客庄錦囊', type: 'proverb_tile', color: 'bg-amber-600 text-red-950', icon: 'fa-scroll', desc: '抽取諺語錦囊', intro: '每句客家諺語背後都有一段動人的故事，抽一張錦囊卡，看看今日的創業運勢如何！' },
+            { id: 24, name: '數位遊戲開發社', type: 'property', basePrice: 1100, group: 'tech', rent: 240, icon: 'fa-headset', roleHint: '結合客家故事的遊戲', intro: '將客家民間傳說、義民故事與客語配音融入數位遊戲設計中，讓年輕世代在娛樂中自然愛上本土文化！' },
+            { id: 25, name: '土樓文化民宿', type: 'property', basePrice: 850, group: 'hakka', rent: 190, icon: 'fa-landmark-dome', roleHint: '體驗客庄生活', intro: '客家傳統合院與圓樓建築講究家族團結與防禦功能，紅磚瓦牆與燕尾脊展現精湛建築美學，是體驗客庄慢活的最佳去處。' },
+            { id: 26, name: '語詞探索', type: 'quiz_tile', color: 'bg-indigo-800 text-amber-200', icon: 'fa-magnifying-glass', desc: '挑戰客語詞語', intro: '考驗你對課文語詞的掌握度！無論是「無毋著」還是「抑係」，答對就能累積你的職場信用點數！' },
+            { id: 27, name: 'AI科技研發中心', type: 'property', basePrice: 1500, group: 'tech', rent: 320, icon: 'fa-robot', roleHint: '跈等時代行！', intro: '課文中主角「𠊎」的夢想職業：「𠊎想做AI專家，教人愛跈等時代行（隨著時代走）！」用人工智慧技術為傳統客庄注入創新能量！' },
+
+            // 左排 (28 to 35)
+            { id: 28, name: '客庄圖書館', type: 'blessing', fee: 0, desc: '讀書學經驗，信用 +2 點', icon: 'fa-book-open-reader', intro: '先生說：「無論係做AI專家，抑係做廚師，都愛讀書，正學得著頭擺人个經驗。」在圖書館充實知識，信用點數立即提升！' },
+            { id: 29, name: '客家桐花公園', type: 'property', basePrice: 650, group: 'nature', rent: 150, icon: 'fa-spa', roleHint: '五月雪美景', intro: '每年春夏之交，油桐花盛開如白雪紛飛，稱為「五月雪」。早期油桐樹是客庄重要的經濟作物，如今成為生態旅遊與文化祭典的象徵。' },
+            { id: 30, name: '語詞探索', type: 'quiz_tile', color: 'bg-indigo-800 text-amber-200', icon: 'fa-magnifying-glass', desc: '挑戰客語詞語', intro: '距離成為「客庄創業狀元」越來越近了！快來挑戰客語語詞探索，展現你的學習成果！' },
+            { id: 31, name: '智慧農業示範場', type: 'property', basePrice: 950, group: 'nature', rent: 210, icon: 'fa-seedling', roleHint: '科技與土地結合', intro: '結合感測器與AI數據分析栽種客家酸柑茶與東方美人茶，發揚客家人「敬天惜地」的農耕精神，開創現代精緻農業。' },
+            { id: 32, name: '客庄錦囊', type: 'proverb_tile', color: 'bg-amber-600 text-red-950', icon: 'fa-scroll', desc: '抽取諺語錦囊', intro: '汲取老古人的經驗智慧，為你的創業之路增添好運與信心！' },
+            { id: 33, name: '青年創業育成中心', type: 'property', basePrice: 1200, group: 'tech', rent: 260, icon: 'fa-rocket', roleHint: '行行出狀元基地', intro: '提供青年創業者空間、資金與導師輔導。只要「有決心定著會成功」，每個領域都能成為耀眼的狀元！' },
+            { id: 34, name: '客家文物博物館', type: 'property', basePrice: 1100, group: 'hakka', rent: 240, icon: 'fa-building-columns', roleHint: '珍藏頭擺人記憶', intro: '典藏早期客家農具、藍衫、八音樂器與族譜文獻，讓後代子孫能夠看見並傳承先民硬頸打拚的歷史記憶。' },
+            { id: 35, name: '誠信商會總部', type: 'blessing', fee: 0, desc: '講信用排第一，獲 $400', icon: 'fa-handshake', intro: '「信用排第一！」誠信商會表揚在客庄各行業中堅守信用與敬業精神的創業者，頒發誠信獎勵金 $400！' }
+        ];
+
+        /* ==================== 4. 客庄錦囊（諺語與情境事件卡） ==================== */
+        const PROVERB_CARDS = [
+            {
+                title: '老古人言：勇於挑戰',
+                hakka: '「敢去就一擔樵，毋敢去就屋下愁。」',
+                desc: '勇於出去接受考驗就有收穫！獲得創業鼓勵金 $600 與信用 +2 點！',
+                effect: (p) => { p.money += 600; p.credit += 2; }
+            },
+            {
+                title: '阿明叔的創業箴言',
+                hakka: '「信用排第一。做頭路摎做人共樣，愛講信用。」',
+                desc: '秉持敬業精神與信用原則，獲得合作夥伴肯定！信用 +3 點！',
+                effect: (p) => { p.credit += 3; }
+            },
+            {
+                title: '先生的勉勵',
+                hakka: '「行行出狀元！愛認真，肯打拚，做哪行都會出頭天。」',
+                desc: '全心投入專業領域，獲得客庄青年創業獎金 $500！',
+                effect: (p) => { p.money += 500; }
+            },
+            {
+                title: '跈等時代行',
+                hakka: '「愛跈等時代行，創新發展！」',
+                desc: '運用數位工具與簡報分享創意，大獲好評！獲得創業金 $400 與信用 +1 點！',
+                effect: (p) => { p.money += 400; p.credit += 1; }
+            },
+            {
+                title: '讀書學經驗',
+                hakka: '「都愛讀書，正學得著頭擺人个經驗。」',
+                desc: '前往圖書館進修專業知識，投資書籍花費 $200，但信用 +2 點！',
+                effect: (p) => { p.money = Math.max(0, p.money - 200); p.credit += 2; }
+            }
+        ];
+
+        /* ==================== 5. 角色設定（對應《𠊎未來个頭路》課文人物 + 可愛台灣原生動物） ==================== */
+        const PLAYER_PRESETS = [
+            { id: 0, name: '小石虎 (𠊎)', role: '志向：AI專家', color: '#d97706', avatar: '🐆', isAI: false },
+            { id: 1, name: '黑熊阿凱', role: '志向：電競手', color: '#1e3a8a', avatar: '🐻', isAI: true },
+            { id: 2, name: '梅花鹿阿梅', role: '志向：化妝師', color: '#be185d', avatar: '🦌', isAI: true },
+            { id: 3, name: '山豬阿龍', role: '志向：大廚師', color: '#15803d', avatar: '🐗', isAI: true }
+        ];
+
+        /* ==================== 6. 遊戲全域狀態與學習歷程記錄 ==================== */
+        let gameState = {
+            testerId: '01',
+            round: 1,
+            maxRounds: 25,
+            currentPlayerIndex: 0,
+            players: [],
+            tilesState: {},
+            soundEnabled: true,
+            isRolling: false,
+            activeQuiz: null,
+            activeQuizContext: null, // 'buy_property', 'tile_quiz', 'bonus'
+            activeProverb: null,
+            pendingLandingAction: null, // 儲存抵達關卡導覽後的下一步互動
+            // 細緻學習歷程記錄 (Log Data)
+            learningLog: {
+                totalQuestions: 0,
+                firstTryCorrect: 0,
+                totalHintsUsed: 0,
+                records: [] // { vocabWord, attempts, hintsUsed, timeSpentSec, correct }
+            }
+        };
+
+        /* ==================== 7. 音效合成器 (Web Audio API) ==================== */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'dice') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now); osc.stop(now + 0.15);
+                } else if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now); osc.stop(now + 0.3);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.25);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now); osc.stop(now + 0.28);
+                } else if (type === 'money') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.setValueAtTime(1174, now + 0.08);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now); osc.stop(now + 0.2);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('sound-text').innerText = gameState.soundEnabled ? '音效: 開' : '音效: 關';
+            document.getElementById('sound-icon').className = gameState.soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+        }
+
+        /* ==================== 8. 初始化與登入流程 ==================== */
+        window.onload = function() {
+            renderDictionaryGrid();
+            initGame();
+        };
+
+        function startWithTesterId() {
+            const inputVal = document.getElementById('input-tester-number').value.trim();
+            gameState.testerId = inputVal || '01';
+            document.getElementById('display-tester-id').innerText = gameState.testerId;
+            document.getElementById('modal-login').classList.add('hidden');
+            addLog(`🏮 測試者 [${gameState.testerId}] 已登入客庄學堂，探索正式開始！`);
+        }
+
+        function initGame() {
+            gameState.round = 1;
+            gameState.currentPlayerIndex = 0;
+            gameState.players = PLAYER_PRESETS.map(p => ({
+                ...p,
+                money: 5000,
+                credit: 10,
+                position: 0,
+                skipTurns: 0,
+                isBankrupt: false,
+                ownedCount: 0
+            }));
+
+            gameState.tilesState = {};
+            BOARD_TILES.forEach(tile => {
+                if (tile.type === 'property') {
+                    gameState.tilesState[tile.id] = { ownerId: null, level: 0 };
+                }
+            });
+
+            renderBoard();
+            updateUI();
+            updateLearningStatsUI();
+            updateBoardSize();
+        }
+
+        /* ==================== 9. 棋盤渲染 ==================== */
+        function renderBoard() {
+            const container = document.getElementById('board-tiles-container');
+            container.innerHTML = '';
+
+            const gridPositions = [];
+            for (let c = 1; c <= 10; c++) gridPositions.push({ row: 1, col: c });
+            for (let r = 2; r <= 9; r++) gridPositions.push({ row: r, col: 10 });
+            for (let c = 10; c >= 1; c--) gridPositions.push({ row: 10, col: c });
+            for (let r = 9; r >= 2; r--) gridPositions.push({ row: r, col: 1 });
+
+            BOARD_TILES.forEach((tile, idx) => {
+                const pos = gridPositions[idx];
+                const state = gameState.tilesState[tile.id] || {};
+                const owner = state.ownerId !== null && state.ownerId !== undefined ? gameState.players[state.ownerId] : null;
+                const humanPlayer = gameState.players[0];
+                const isHumanHere = humanPlayer && humanPlayer.position === tile.id && !humanPlayer.isBankrupt;
+
+                const tileEl = document.createElement('div');
+                tileEl.id = 'tile-' + tile.id;
+                tileEl.style.gridRow = pos.row;
+                tileEl.style.gridColumn = pos.col;
+                
+                const baseBg = tile.color ? tile.color : 'bg-amber-50/95 text-slate-900';
+                const activeTileClass = isHumanHere ? 'active-player-tile ring-2 ring-amber-400' : '';
+                tileEl.className = `relative p-1 border border-indigo-900/25 flex flex-col justify-between items-center text-center cursor-pointer hover:brightness-95 transition select-none overflow-visible ${baseBg} ${activeTileClass}`;
+                tileEl.onclick = () => showTileModal(tile.id);
+
+                // 擁有者頂部色條
+                let ownerBar = owner ? `<div class="w-full h-1.5 absolute top-0 left-0" style="background-color: ${owner.color}"></div>` : '';
+
+                // 玩家所在位置標記徽章
+                let hereBadge = isHumanHere ? `<span class="absolute top-0 left-1/2 -translate-x-1/2 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.2 rounded-full shadow-md border border-amber-200 whitespace-nowrap z-20">📍你在這</span>` : '';
+
+                // 產業等級徽章
+                let levelBadge = '';
+                if (state.level > 0) {
+                    levelBadge = `<span class="tile-level">★${state.level}階</span>`;
+                }
+
+                // 玩家棋子（放大並突出顯示人類玩家）
+                let tokensHTML = '';
+                gameState.players.forEach(p => {
+                    if (p.position === tile.id && !p.isBankrupt) {
+                        const isHuman = p.id === 0;
+                        const tokenClass = isHuman ? 'tile-token tile-token-human human-token-highlight' : 'tile-token';
+                        tokensHTML += `<span class="${tokenClass}" style="background-color: ${p.color}" title="${p.name} (目前位於：${tile.name})">${p.avatar}</span>`;
+                    }
+                });
+
+                const iconColor = tile.color ? 'text-amber-200' : 'text-indigo-900';
+                const subTextColor = tile.color ? 'text-amber-100/90' : 'text-red-800';
+
+                tileEl.innerHTML = `
+                    ${ownerBar}
+                    ${hereBadge}
+                    <div class="tile-head">
+                        <span class="tile-id">#${tile.id}</span>
+                        ${levelBadge}
+                    </div>
+                    <div class="tile-center">
+                        <i class="fa-solid ${tile.icon} ${iconColor} tile-icon"></i>
+                        <div class="tile-name">${tile.name}</div>
+                    </div>
+                    <div class="tile-price ${subTextColor}">
+                        ${tile.basePrice ? '$' + tile.basePrice : (tile.desc || '')}
+                    </div>
+                    <div class="tile-tokens">
+                        ${tokensHTML}
+                    </div>
+                `;
+                container.appendChild(tileEl);
+            });
+        }
+
+        /* ==================== 9.5 棋盤大小、縮放與行動裝置操作 ==================== */
+        let boardZoom = 1;
+        let boardResizeTimer = null;
+
+        function updateBoardSize() {
+            const frame = document.getElementById('board-scroll');
+            const board = document.getElementById('board-grid');
+            if (!frame || !board) return;
+
+            // 扣掉外框 p-2.5（左右各 10px）
+            const available = Math.max(1, frame.clientWidth - 20);
+            // 手機／平板至少 700px，格位文字才不會擠在一起；大螢幕則填滿可用寬度
+            const base = Math.max(available, 700);
+            const size = Math.round(base * boardZoom);
+            board.style.width = size + 'px';
+            board.style.maxWidth = 'none';
+
+            const label = document.getElementById('board-zoom-label');
+            if (label) label.innerText = Math.round(boardZoom * 100) + '%';
+
+            // 只有棋盤超出外框時才顯示「可左右滑動」提示
+            const hint = document.getElementById('board-scroll-hint');
+            if (hint) hint.classList.toggle('hidden', frame.scrollWidth <= frame.clientWidth + 2);
+        }
+
+        function zoomBoard(direction) {
+            if (direction === 0) {
+                boardZoom = 1;
+            } else {
+                boardZoom = Math.min(1.8, Math.max(1, Math.round((boardZoom + direction * 0.15) * 100) / 100));
+            }
+            updateBoardSize();
+        }
+
+        function centerBoardOnPlayer() {
+            const frame = document.getElementById('board-scroll');
+            if (!frame) return;
+            const p = getCurrentPlayer();
+            const tile = document.getElementById('tile-' + p.position);
+            if (!tile) return;
+
+            const frameRect = frame.getBoundingClientRect();
+            const tileRect = tile.getBoundingClientRect();
+            const targetLeft = frame.scrollLeft + (tileRect.left - frameRect.left) - (frameRect.width - tileRect.width) / 2;
+            frame.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+
+        window.addEventListener('resize', () => {
+            clearTimeout(boardResizeTimer);
+            boardResizeTimer = setTimeout(updateBoardSize, 120);
+        });
+
+        /* ==================== 10. 回合控制與移動 ==================== */
+        function getCurrentPlayer() {
+            return gameState.players[gameState.currentPlayerIndex];
+        }
+
+        function updateUI() {
+            const p = getCurrentPlayer();
+            const currentTile = BOARD_TILES[p.position];
+            document.getElementById('round-indicator').innerText = `第 ${gameState.round} / ${gameState.maxRounds} 回合`;
+
+            document.getElementById('p-banner-avatar').innerText = p.avatar;
+            document.getElementById('p-banner-avatar').style.backgroundColor = p.color;
+            document.getElementById('p-banner-name').innerText = p.name;
+            document.getElementById('p-banner-role').innerText = p.role;
+            document.getElementById('p-banner-money').innerText = `$${p.money}`;
+            document.getElementById('p-banner-credit').innerText = `${p.credit} 點`;
+            document.getElementById('p-banner-location').innerText = `#${currentTile.id} ${currentTile.name}`;
+
+            // 更新玩家排行列表
+            const pList = document.getElementById('players-list-container');
+            pList.innerHTML = '';
+            gameState.players.forEach(pl => {
+                const isCurrent = pl.id === p.id;
+                const plTile = BOARD_TILES[pl.position];
+                const item = document.createElement('div');
+                item.onclick = () => showTileModal(pl.position);
+                item.className = `p-2 rounded-lg border flex items-center justify-between text-xs cursor-pointer transition ${isCurrent ? 'bg-amber-100 border-red-700 shadow-sm font-bold' : 'bg-white/70 border-slate-300 hover:bg-amber-50'}`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm text-white border-2 border-white shadow-sm shrink-0" style="background-color: ${pl.color}">
+                            ${pl.avatar}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-indigo-950 font-black truncate">${pl.name} <span class="text-[10px] font-normal text-slate-600">(${pl.ownedCount}產業)</span></div>
+                            <div class="text-[10px] text-red-800 font-bold truncate"><i class="fa-solid fa-location-dot"></i> #${plTile.id} ${plTile.name}</div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0 ml-1">
+                        <div class="text-amber-700 font-black">$${pl.money}</div>
+                        <div class="text-indigo-800 font-bold"><i class="fa-solid fa-award"></i> ${pl.credit} 點</div>
+                    </div>
+                `;
+                pList.appendChild(item);
+            });
+
+            // 按鈕狀態
+            const btnRoll = document.getElementById('btn-roll');
+            const btnBuy = document.getElementById('btn-buy-prop');
+            const btnEnd = document.getElementById('btn-end-turn');
+
+            if (p.isAI) {
+                btnRoll.disabled = true;
+                btnBuy.disabled = true;
+                btnEnd.disabled = true;
+            } else {
+                btnRoll.disabled = gameState.isRolling;
+                btnEnd.disabled = gameState.isRolling;
+
+                const tile = BOARD_TILES[p.position];
+                const state = gameState.tilesState[tile.id];
+                if (tile.type === 'property' && !gameState.isRolling && (state.ownerId === null || (state.ownerId === p.id && state.level < 3))) {
+                    btnBuy.disabled = false;
+                } else {
+                    btnBuy.disabled = true;
+                }
+            }
+
+            // 手機／平板底部操作列同步
+            const mName = document.getElementById('m-name');
+            if (mName) {
+                document.getElementById('m-avatar').innerText = p.avatar;
+                mName.innerText = p.name;
+                document.getElementById('m-location').innerText = `#${currentTile.id} ${currentTile.name}`;
+                document.getElementById('m-money').innerText = p.money;
+                document.getElementById('m-credit').innerText = p.credit;
+
+                const mDisabled = p.isAI || gameState.isRolling;
+                document.getElementById('m-btn-roll').disabled = mDisabled;
+                document.getElementById('m-btn-bonus').disabled = mDisabled;
+                document.getElementById('m-btn-end').disabled = mDisabled;
+            }
+        }
+
+        function rollDice() {
+            if (gameState.isRolling) return;
+            const p = getCurrentPlayer();
+
+            if (p.skipTurns > 0) {
+                p.skipTurns--;
+                addLog(`⏳ ${p.name} 本回合休息進修中，暫停移動一次。`);
+                endTurn();
+                return;
+            }
+
+            gameState.isRolling = true;
+            document.getElementById('btn-roll').disabled = true;
+            const mDiceEl = document.getElementById('m-dice');
+            if (mDiceEl) mDiceEl.innerText = '🎲 擲骰中…';
+            playSound('dice');
+
+            const d1El = document.getElementById('dice1');
+            const d2El = document.getElementById('dice2');
+            d1El.classList.add('shaking');
+            d2El.classList.add('shaking');
+
+            setTimeout(() => {
+                d1El.classList.remove('shaking');
+                d2El.classList.remove('shaking');
+
+                const d1 = Math.floor(Math.random() * 6) + 1;
+                const d2 = Math.floor(Math.random() * 6) + 1;
+                const steps = d1 + d2;
+
+                d1El.innerText = d1;
+                d2El.innerText = d2;
+                document.getElementById('dice-result-text').innerText = `擲出了 ${d1} + ${d2} = ${steps} 步！`;
+                if (mDiceEl) mDiceEl.innerText = `🎲 ${d1}+${d2}=${steps}`;
+                addLog(`🎲 ${p.name} 擲出了 ${steps} 步。`);
+
+                movePlayerSteps(p, steps);
+            }, 550);
+        }
+
+        function movePlayerSteps(player, steps) {
+            let currentStep = 0;
+            const interval = setInterval(() => {
+                player.position = (player.position + 1) % BOARD_TILES.length;
+                currentStep++;
+
+                if (player.position === 0) {
+                    player.money += 500;
+                    player.credit += 1;
+                    addLog(`🏫 ${player.name} 經過【客庄學堂】，獲得創業金 $500 與信用 +1 點！`);
+                    playSound('money');
+                }
+
+                renderBoard();
+                updateUI();
+
+                if (currentStep >= steps) {
+                    clearInterval(interval);
+                    gameState.isRolling = false;
+                    if (!player.isAI) centerBoardOnPlayer();
+                    handleTileLanding(player, BOARD_TILES[player.position]);
+                }
+            }, 160);
+        }
+
+        function handleTileLanding(player, tile) {
+            const state = gameState.tilesState[tile.id];
+            document.getElementById('dice-result-text').innerText = `${player.name} 已抵達：【#${tile.id} ${tile.name}】`;
+            addLog(`📍 ${player.name} 抵達了關卡【#${tile.id} ${tile.name}】。`);
+
+            // 若是人類玩家，先自動彈出「關卡建築與文化特色導覽視窗」，閱讀後再接續出題或結算效果！
+            if (!player.isAI) {
+                openLandingLandmarkTour(player, tile);
+                return;
+            }
+
+            // AI 玩家直接執行自動化邏輯
+            if (tile.type === 'property') {
+                if (state.ownerId === null) {
+                    if (player.money >= tile.basePrice + 600) {
+                        completePropertyPurchase(player, tile.id);
+                    }
+                    setTimeout(endTurn, 900);
+                } else if (state.ownerId === player.id) {
+                    addLog(`🏠 ${player.name} 視察自家產業【${tile.name}】。`);
+                    setTimeout(endTurn, 900);
+                } else {
+                    const owner = gameState.players[state.ownerId];
+                    const fee = tile.rent + (state.level * 100);
+                    const paid = Math.min(player.money, fee);
+                    player.money -= paid;
+                    owner.money += paid;
+                    addLog(`💼 ${player.name} 向 ${owner.name} 的【${tile.name}】支付交流體驗費 $${paid}。`);
+                    playSound('money');
+                    setTimeout(endTurn, 900);
+                }
+            } else if (tile.type === 'quiz_tile') {
+                player.credit += 2;
+                addLog(`🔍 ${player.name} 完成語詞探索，信用 +2 點！`);
+                setTimeout(endTurn, 900);
+            } else if (tile.type === 'proverb_tile') {
+                const card = PROVERB_CARDS[Math.floor(Math.random() * PROVERB_CARDS.length)];
+                card.effect(player);
+                addLog(`📜 ${player.name} 抽到錦囊【${card.title}】！`);
+                setTimeout(endTurn, 900);
+            } else if (tile.type === 'blessing') {
+                if (tile.id === 35) {
+                    player.money += 400;
+                    addLog(`🤝 ${player.name} 於誠信商會獲得獎勵金 $400！`);
+                } else {
+                    player.credit += 2;
+                    addLog(`🙏 ${player.name} 於【${tile.name}】進修祈福，信用 +2 點！`);
+                }
+                playSound('money');
+                updateUI();
+                setTimeout(endTurn, 900);
+            } else if (tile.type === 'tax') {
+                player.money = Math.max(0, player.money - tile.fee);
+                addLog(`🚌 ${player.name} 支付轉運站交通費 $${tile.fee}。`);
+                updateUI();
+                setTimeout(endTurn, 900);
+            } else if (tile.type === 'rest' || tile.type === 'jail') {
+                player.skipTurns = 1;
+                addLog(`⏸️ ${player.name} 於【${tile.name}】暫停一回合。`);
+                updateUI();
+                setTimeout(endTurn, 900);
+            } else {
+                setTimeout(endTurn, 900);
+            }
+
+            updateUI();
+        }
+
+        /* ==================== 10.5 抵達關卡自動導覽互動視窗 ==================== */
+        function openLandingLandmarkTour(player, tile) {
+            const state = gameState.tilesState[tile.id] || {};
+            const owner = state.ownerId !== null && state.ownerId !== undefined ? gameState.players[state.ownerId] : null;
+
+            document.getElementById('tile-modal-icon').innerHTML = `<i class="fa-solid ${tile.icon}"></i>`;
+            document.getElementById('tile-modal-tag').innerText = `📍 你已抵達第 #${tile.id} 關卡`;
+            document.getElementById('tile-modal-title').innerText = tile.name;
+
+            let statusNotice = '';
+            let btnText = '繼續前進';
+            let btnIcon = 'fa-arrow-right';
+            let nextAction = null;
+
+            if (tile.type === 'property') {
+                if (state.ownerId === null) {
+                    statusNotice = `<div class="p-2.5 rounded-lg bg-amber-100 border border-amber-400 text-amber-950 font-bold">✨ 此地標尚無創業者！完成接下來的「語詞探索闖關」，即可投資 <strong>$${tile.basePrice}</strong> 創立此事業並獲得信用 +2 點！</div>`;
+                    btnText = '前往語詞探索闖關置產';
+                    btnIcon = 'fa-magnifying-glass';
+                    nextAction = () => openVocabChallengeModal('buy_property', tile);
+                } else if (state.ownerId === player.id) {
+                    if (state.level < 3) {
+                        const upCost = Math.round(tile.basePrice * 0.5);
+                        statusNotice = `<div class="p-2.5 rounded-lg bg-emerald-100 border border-emerald-400 text-emerald-950 font-bold">🏠 這是你經營的事業（目前 ${state.level} 階）！挑戰語詞探索可花費 <strong>$${upCost}</strong> 升級至 ${state.level + 1} 階！</div>`;
+                        btnText = '前往語詞探索升級產業';
+                        btnIcon = 'fa-arrow-up-right-dots';
+                        nextAction = () => openVocabChallengeModal('buy_property', tile);
+                    } else {
+                        statusNotice = `<div class="p-2.5 rounded-lg bg-emerald-100 border border-emerald-400 text-emerald-950 font-bold">🏆 你的【${tile.name}】已達最高 3 階規模，生意興隆！</div>`;
+                        btnText = '太棒了，繼續';
+                    }
+                } else {
+                    const fee = tile.rent + (state.level * 100);
+                    statusNotice = `<div class="p-2.5 rounded-lg bg-red-100 border border-red-400 text-red-950 font-bold">💼 此事業由 <strong>${owner.name}</strong> 經營（${state.level} 階），需支付營業交流體驗費 <strong>$${fee}</strong>。</div>`;
+                    btnText = `支付交流費 $${fee}`;
+                    btnIcon = 'fa-coins';
+                    nextAction = () => {
+                        const paid = Math.min(player.money, fee);
+                        player.money -= paid;
+                        owner.money += paid;
+                        addLog(`💼 ${player.name} 向 ${owner.name} 的【${tile.name}】支付交流體驗費 $${paid}。`);
+                        playSound('money');
+                        updateUI();
+                    };
+                }
+            } else if (tile.type === 'quiz_tile') {
+                statusNotice = `<div class="p-2.5 rounded-lg bg-indigo-100 border border-indigo-400 text-indigo-950 font-bold">🔍 觸發【語詞探索】專屬任務！答對題目即可獲得信用 +2 點與獎金 $300！</div>`;
+                btnText = '開始語詞探索出題';
+                btnIcon = 'fa-pen-to-square';
+                nextAction = () => openVocabChallengeModal('tile_quiz', tile);
+            } else if (tile.type === 'proverb_tile') {
+                statusNotice = `<div class="p-2.5 rounded-lg bg-amber-100 border border-amber-400 text-amber-950 font-bold">📜 觸發【客庄錦囊】！點擊下方按鈕抽取一張客家諺語智慧卡。</div>`;
+                btnText = '抽取客庄錦囊卡';
+                btnIcon = 'fa-scroll';
+                nextAction = () => {
+                    const card = PROVERB_CARDS[Math.floor(Math.random() * PROVERB_CARDS.length)];
+                    showProverbModal(card);
+                };
+            } else if (tile.type === 'blessing') {
+                const rewardText = tile.id === 35 ? '獲得誠信獎勵金 $400！' : '進修祈福成功，信用 +2 點！';
+                statusNotice = `<div class="p-2.5 rounded-lg bg-emerald-100 border border-emerald-400 text-emerald-950 font-bold">🙏 ${rewardText}</div>`;
+                btnText = '領取祝福獎勵';
+                btnIcon = 'fa-gift';
+                nextAction = () => {
+                    if (tile.id === 35) {
+                        player.money += 400;
+                        addLog(`🤝 ${player.name} 於誠信商會獲得獎勵金 $400！`);
+                    } else {
+                        player.credit += 2;
+                        addLog(`🙏 ${player.name} 於【${tile.name}】進修祈福，信用 +2 點！`);
+                    }
+                    playSound('money');
+                    updateUI();
+                    checkVictory();
+                };
+            } else if (tile.type === 'tax') {
+                statusNotice = `<div class="p-2.5 rounded-lg bg-orange-100 border border-orange-400 text-orange-950 font-bold">🚌 需支付客庄轉運站交通費 <strong>$${tile.fee}</strong>。</div>`;
+                btnText = `支付交通費 $${tile.fee}`;
+                nextAction = () => {
+                    player.money = Math.max(0, player.money - tile.fee);
+                    addLog(`🚌 ${player.name} 支付轉運站交通費 $${tile.fee}。`);
+                    updateUI();
+                };
+            } else if (tile.type === 'rest' || tile.type === 'jail') {
+                statusNotice = `<div class="p-2.5 rounded-lg bg-slate-200 border border-slate-400 text-slate-900 font-bold">⏸️ ${tile.desc}（下回合將暫停移動一次）。</div>`;
+                btnText = '了解，休息整頓';
+                nextAction = () => {
+                    player.skipTurns = 1;
+                    addLog(`⏸️ ${player.name} 於【${tile.name}】暫停一回合。`);
+                    updateUI();
+                };
+            } else {
+                statusNotice = `<div class="p-2.5 rounded-lg bg-amber-100 border border-amber-400 text-amber-950 font-bold">🏫 回到客庄學堂，繼續努力開創你的未來頭路！</div>`;
+            }
+
+            gameState.pendingLandingAction = nextAction;
+
+            document.getElementById('tile-modal-body').innerHTML = `
+                <div class="p-3.5 bg-indigo-950 text-amber-50 rounded-xl border border-indigo-700 shadow-inner">
+                    <div class="text-[11px] font-black text-amber-300 mb-1 flex items-center gap-1">
+                        <i class="fa-solid fa-landmark-flag"></i> 客庄建築與文化特色導覽：
+                    </div>
+                    <p class="text-xs sm:text-sm leading-relaxed text-blue-50 font-medium">${tile.intro || tile.roleHint || tile.desc}</p>
+                </div>
+                <div class="p-2.5 bg-white rounded-xl border border-indigo-200 flex justify-between items-center text-[11px] font-bold text-indigo-950">
+                    <span>主題標語：${tile.roleHint || tile.desc}</span>
+                    ${tile.basePrice ? `<span class="text-red-700">創業資金：$${tile.basePrice}</span>` : ''}
+                </div>
+                ${statusNotice}
+            `;
+
+            const actions = document.getElementById('tile-modal-actions');
+            actions.innerHTML = `
+                <button onclick="closeTileAndContinue()" class="w-full py-2.5 bg-gradient-to-r from-red-700 to-red-800 hover:from-red-600 hover:to-red-700 text-amber-100 rounded-xl font-black text-sm shadow-md border border-amber-400/60 transition flex items-center justify-center gap-2">
+                    <span>${btnText}</span>
+                    <i class="fa-solid ${btnIcon}"></i>
+                </button>
+            `;
+
+            document.getElementById('modal-tile').classList.remove('hidden');
+        }
+
+        // 點擊左側控制台「語詞闖關置產」按鈕時觸發
+        function actionTriggerPropertyQuiz() {
+            const p = getCurrentPlayer();
+            if (p.isAI || gameState.isRolling) return;
+            const tile = BOARD_TILES[p.position];
+            const state = gameState.tilesState[tile.id];
+
+            if (tile.type !== 'property') {
+                addLog(`ℹ️ 【${tile.name}】不是事業地標，無法置產喔！`);
+                return;
+            }
+            if (state.ownerId === null) {
+                if (p.money < tile.basePrice) {
+                    addLog(`⚠️ 創業資金不足（需要 $${tile.basePrice}，目前 $${p.money}），無法購買【${tile.name}】！`);
+                    return;
+                }
+                openVocabChallengeModal('buy_property', tile);
+            } else if (state.ownerId === p.id) {
+                if (state.level >= 3) {
+                    addLog(`🏆 【${tile.name}】已達最高 3 階規模！`);
+                    return;
+                }
+                const upCost = Math.round(tile.basePrice * 0.5);
+                if (p.money < upCost) {
+                    addLog(`⚠️ 升級資金不足（需要 $${upCost}，目前 $${p.money}）！`);
+                    return;
+                }
+                openVocabChallengeModal('buy_property', tile);
+            } else {
+                const owner = gameState.players[state.ownerId];
+                addLog(`💼 【${tile.name}】已由 ${owner.name} 經營中，無法購買。`);
+            }
+        }
+
+        function closeTileAndContinue() {
+            closeModal('modal-tile');
+            if (typeof gameState.pendingLandingAction === 'function') {
+                const fn = gameState.pendingLandingAction;
+                gameState.pendingLandingAction = null;
+                fn();
+            }
+        }
+
+        function openVocabChallengeModal(context, tile = null) {
+            // 隨機挑選一題語詞探索題
+            const quiz = VOCAB_QUIZ_BANK[Math.floor(Math.random() * VOCAB_QUIZ_BANK.length)];
+            gameState.activeQuiz = {
+                data: quiz,
+                startTime: Date.now(),
+                attempts: 0,
+                hintUsed: false,
+                solved: false
+            };
+            gameState.activeQuizContext = { type: context, tile: tile };
+
+            // 設定標籤與獎勵說明
+            const badgeEl = document.getElementById('quiz-badge');
+            const rewardEl = document.getElementById('quiz-reward-tag');
+            if (context === 'buy_property' && tile) {
+                const state = gameState.tilesState[tile.id];
+                const isUpgrade = state.ownerId === getCurrentPlayer().id;
+                badgeEl.innerText = isUpgrade ? `升級產業：${tile.name}` : `創業置產：${tile.name}`;
+                rewardEl.innerText = isUpgrade ? `答對可升級產業並獲信用 +2 點！` : `答對可購買產業 ($${tile.basePrice}) 並獲信用 +2 點！`;
+            } else {
+                badgeEl.innerText = '語詞探索挑戰';
+                rewardEl.innerText = '答對獲得 信用 +2 點 & 獎金 $300！';
+            }
+
+            document.getElementById('quiz-speaker-avatar').innerText = quiz.avatar;
+            document.getElementById('quiz-speaker-name').innerText = `${quiz.speaker} 提問：`;
+            document.getElementById('quiz-question-text').innerText = quiz.question;
+
+            // 重置提示與回饋區塊
+            document.getElementById('quiz-hint-box').classList.add('hidden');
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+            document.getElementById('btn-quiz-continue').classList.add('hidden');
+            document.getElementById('btn-request-hint').disabled = false;
+            document.getElementById('btn-request-hint').classList.remove('opacity-50');
+
+            // 渲染選項
+            const optsContainer = document.getElementById('quiz-options-container');
+            optsContainer.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            quiz.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-3 rounded-xl border-2 border-indigo-200 bg-white hover:bg-indigo-50 hover:border-indigo-500 font-bold text-sm text-indigo-950 transition flex items-center gap-3 shadow-sm';
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-full indigo-dyed-bg text-amber-200 flex items-center justify-center text-xs font-black shrink-0">${labels[idx]}</span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => submitQuizAnswer(idx, btn);
+                optsContainer.appendChild(btn);
+            });
+
+            document.getElementById('modal-quiz').classList.remove('hidden');
+        }
+
+        function showQuizHint() {
+            if (!gameState.activeQuiz || gameState.activeQuiz.solved) return;
+            gameState.activeQuiz.hintUsed = true;
+            gameState.learningLog.totalHintsUsed++;
+
+            const hintBox = document.getElementById('quiz-hint-box');
+            document.getElementById('quiz-hint-text').innerText = gameState.activeQuiz.data.hint;
+            hintBox.classList.remove('hidden');
+
+            document.getElementById('btn-request-hint').disabled = true;
+            document.getElementById('btn-request-hint').classList.add('opacity-50');
+            updateLearningStatsUI();
+        }
+
+        function speakHakkaHint() {
+            // 顯示拼音提示並使用瀏覽器語音合成輔助朗讀
+            showQuizHint();
+            try {
+                const vocab = HAKKA_VOCABULARY.find(v => v.id === gameState.activeQuiz.data.vocabId);
+                if (vocab && 'speechSynthesis' in window) {
+                    const utter = new SpeechSynthesisUtterance(vocab.word);
+                    utter.lang = 'zh-TW';
+                    utter.rate = 0.85;
+                    window.speechSynthesis.speak(utter);
+                }
+            } catch (e) {}
+        }
+
+        function submitQuizAnswer(selectedIndex, btnEl) {
+            if (!gameState.activeQuiz || gameState.activeQuiz.solved) return;
+            const qState = gameState.activeQuiz;
+            const quiz = qState.data;
+            qState.attempts++;
+
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            feedbackBox.classList.remove('hidden');
+
+            if (selectedIndex === quiz.answer) {
+                // 答對！
+                qState.solved = true;
+                playSound('correct');
+
+                btnEl.classList.remove('border-indigo-200', 'bg-white');
+                btnEl.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-950');
+
+                // 記錄學習歷程
+                gameState.learningLog.totalQuestions++;
+                if (qState.attempts === 1) {
+                    gameState.learningLog.firstTryCorrect++;
+                }
+                const vocabObj = HAKKA_VOCABULARY.find(v => v.id === quiz.vocabId);
+                gameState.learningLog.records.push({
+                    word: vocabObj ? vocabObj.word : '語詞',
+                    attempts: qState.attempts,
+                    hintUsed: qState.hintUsed,
+                    timeSec: Math.max(1, Math.round((Date.now() - qState.startTime) / 1000))
+                });
+                updateLearningStatsUI();
+
+                feedbackBox.className = 'mb-3 p-3 rounded-xl text-xs font-bold bg-emerald-100 border-2 border-emerald-500 text-emerald-950';
+                feedbackBox.innerHTML = `
+                    <div class="text-sm font-black text-emerald-800 mb-1">🎉 無毋著（正確無誤）！答對了！</div>
+                    <p>${quiz.explanation}</p>
+                `;
+
+                // 禁用其他選項按鈕
+                const allBtns = document.getElementById('quiz-options-container').querySelectorAll('button');
+                allBtns.forEach(b => b.disabled = true);
+
+                document.getElementById('btn-quiz-continue').classList.remove('hidden');
+            } else {
+                // 答錯 -> 即時回饋與引導重試（不直接關閉，鼓勵修正）
+                playSound('wrong');
+                btnEl.classList.remove('border-indigo-200', 'bg-white');
+                btnEl.classList.add('border-red-500', 'bg-red-50', 'text-red-900', 'opacity-70');
+                btnEl.disabled = true;
+
+                feedbackBox.className = 'mb-3 p-3 rounded-xl text-xs font-bold bg-red-100 border-2 border-red-400 text-red-950';
+                feedbackBox.innerHTML = `
+                    <div class="font-black text-red-800 mb-0.5">💡 再想一下喔！</div>
+                    <p>這個選項不太對，你可以點擊左下角「需要提示」查看四縣腔拼音線索後再試一次！</p>
+                `;
+            }
+        }
+
+        function finishQuizAndProceed() {
+            const p = getCurrentPlayer();
+            const ctx = gameState.activeQuizContext;
+
+            if (ctx && ctx.type === 'buy_property' && ctx.tile) {
+                completePropertyPurchase(p, ctx.tile.id);
+                p.credit += 2;
+                addLog(`🏅 ${p.name} 通過語詞探索，信用額外 +2 點！`);
+            } else {
+                p.credit += 2;
+                p.money += 300;
+                addLog(`🎉 ${p.name} 完成「語詞探索」，獲得信用 +2 點與獎金 $300！`);
+            }
+
+            closeModal('modal-quiz');
+            renderBoard();
+            updateUI();
+            checkVictory();
+        }
+
+        function closeQuizModal(completed) {
+            closeModal('modal-quiz');
+        }
+
+        function completePropertyPurchase(player, tileId) {
+            const tile = BOARD_TILES[tileId];
+            const state = gameState.tilesState[tileId];
+
+            if (state.ownerId === null) {
+                if (player.money >= tile.basePrice) {
+                    player.money -= tile.basePrice;
+                    state.ownerId = player.id;
+                    state.level = 1;
+                    player.ownedCount++;
+                    addLog(`🏢 置產成功！${player.name} 投資 $${tile.basePrice} 創立了【${tile.name}】（1階），目前名下共 ${player.ownedCount} 間產業！`);
+                    playSound('money');
+                } else {
+                    addLog(`⚠️ ${player.name} 創業金不足（需 $${tile.basePrice}），無法購地，但仍獲得語詞闖關獎勵！`);
+                }
+            } else if (state.ownerId === player.id && state.level < 3) {
+                const upgradeCost = Math.round(tile.basePrice * 0.5);
+                if (player.money >= upgradeCost) {
+                    player.money -= upgradeCost;
+                    state.level++;
+                    addLog(`📈 升級成功！${player.name} 花費 $${upgradeCost} 將【${tile.name}】擴展至 ${state.level} 階規模（過路費提升為 $${tile.rent + state.level * 100}）！`);
+                    playSound('money');
+                } else {
+                    addLog(`⚠️ ${player.name} 升級資金不足（需 $${upgradeCost}），維持原規模。`);
+                }
+            }
+        }
+
+        /* ==================== 12. 客庄錦囊（諺語卡）互動 ==================== */
+        function previewProverbCard() {
+            const card = PROVERB_CARDS[Math.floor(Math.random() * PROVERB_CARDS.length)];
+            showProverbModal(card, true);
+        }
+
+        function showProverbModal(card, isPreview = false) {
+            gameState.activeProverb = isPreview ? null : card;
+            document.getElementById('proverb-badge').innerText = isPreview ? '客庄錦囊預覽' : '客庄錦囊卡';
+            document.getElementById('proverb-title').innerText = card.title;
+            document.getElementById('proverb-hakka').innerText = card.hakka;
+            document.getElementById('proverb-desc').innerText = card.desc;
+            document.getElementById('modal-proverb').classList.remove('hidden');
+        }
+
+        function resolveProverbEffect() {
+            if (gameState.activeProverb) {
+                const p = getCurrentPlayer();
+                gameState.activeProverb.effect(p);
+                addLog(`📜 ${p.name} 領受錦囊【${gameState.activeProverb.title}】！`);
+                playSound('money');
+                gameState.activeProverb = null;
+                updateUI();
+                checkVictory();
+            }
+            closeModal('modal-proverb');
+        }
+
+        /* ==================== 13. 語詞寶典與學習歷程記錄匯出 ==================== */
+        function renderDictionaryGrid() {
+            const grid = document.getElementById('dictionary-grid');
+            grid.innerHTML = '';
+            HAKKA_VOCABULARY.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-xl bg-white border border-indigo-200 hover:border-red-600 transition shadow-sm';
+                card.innerHTML = `
+                    <div class="flex justify-between items-baseline border-b border-slate-100 pb-1 mb-1">
+                        <span class="text-base font-black text-indigo-950">${item.word}</span>
+                        <span class="text-xs font-mono font-bold text-red-700">〔${item.pinyin}〕</span>
+                    </div>
+                    <div class="text-xs font-bold text-emerald-800 mb-1">釋義：${item.meaning}</div>
+                    <div class="text-[11px] text-slate-600">例句：${item.example}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openVocabDictionary() {
+            document.getElementById('modal-dictionary').classList.remove('hidden');
+        }
+
+        function updateLearningStatsUI() {
+            const log = gameState.learningLog;
+            document.getElementById('stat-total-q').innerText = `${log.totalQuestions} 題`;
+            const acc = log.totalQuestions === 0 ? 100 : Math.round((log.firstTryCorrect / log.totalQuestions) * 100);
+            document.getElementById('stat-accuracy').innerText = `${acc}%`;
+            document.getElementById('stat-hints').innerText = `${log.totalHintsUsed} 次`;
+        }
+
+        function exportLearningLog() {
+            const log = gameState.learningLog;
+            let summary = `【測試者 ${gameState.testerId} 學習歷程報告】\n`;
+            summary += `總探索題數：${log.totalQuestions} 題 | 首次答對率：${document.getElementById('stat-accuracy').innerText} | 鷹架提示使用：${log.totalHintsUsed} 次\n`;
+            if (log.records.length > 0) {
+                summary += `最近作答語詞：` + log.records.slice(-5).map(r => `${r.word}(${r.attempts}次/${r.timeSec}秒)`).join('、');
+            } else {
+                summary += `尚未進行語詞答題，請擲骰或點擊「語詞探索加分」開始！`;
+            }
+            addLog(`📊 ${summary}`);
+        }
+
+        /* ==================== 14. 回合結束與勝負判定 ==================== */
+        function endTurn() {
+            if (checkVictory()) return;
+
+            do {
+                gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+                if (gameState.currentPlayerIndex === 0) {
+                    gameState.round++;
+                }
+            } while (gameState.players[gameState.currentPlayerIndex].isBankrupt && gameState.round <= gameState.maxRounds);
+
+            if (gameState.round > gameState.maxRounds) {
+                const sorted = gameState.players.slice().sort((a, b) => (b.credit * 100 + b.money) - (a.credit * 100 + a.money));
+                triggerVictory(sorted[0], `⏱️ 25 回合探索圓滿結束！綜合信用與創業成就最高者榮登狀元！`);
+                return;
+            }
+
+            updateUI();
+
+            const p = getCurrentPlayer();
+            const mDiceEl = document.getElementById('m-dice');
+            if (mDiceEl) mDiceEl.innerText = '🎲 等待擲骰';
+            if (!p.isAI) centerBoardOnPlayer();
+            if (p.isAI && !p.isBankrupt) {
+                setTimeout(() => rollDice(), 750);
+            }
+        }
+
+        function checkVictory() {
+            for (let p of gameState.players) {
+                if (!p.isBankrupt && p.credit >= 30 && p.ownedCount >= 3) {
+                    triggerVictory(p, `🎉 秉持「信用排第一」精神，累積 ${p.credit} 點信用並開創 ${p.ownedCount} 間產業！`);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function triggerVictory(winner, reason) {
+            document.getElementById('winner-name-text').innerText = `${winner.name} (${winner.role}) 榮登狀元！`;
+            document.getElementById('winner-reason-text').innerText = reason;
+            document.getElementById('winner-stats').innerHTML = `
+                <div>🏅 最終信用點數：${winner.credit} 點</div>
+                <div>💰 最終創業資金：$${winner.money}</div>
+                <div>🏢 擁有產業數量：${winner.ownedCount} 間</div>
+                <div>📚 測試者 [${gameState.testerId}] 語詞探索：完成 ${gameState.learningLog.totalQuestions} 題（正確率 ${document.getElementById('stat-accuracy').innerText}）</div>
+            `;
+            document.getElementById('modal-victory').classList.remove('hidden');
+        }
+
+        /* ==================== 15. 地標詳情與通用輔助函式 ==================== */
+        function showTileModal(tileId) {
+            const tile = BOARD_TILES[tileId];
+            const state = gameState.tilesState[tileId] || {};
+            const owner = state.ownerId !== null && state.ownerId !== undefined ? gameState.players[state.ownerId] : null;
+            gameState.pendingLandingAction = null;
+
+            document.getElementById('tile-modal-icon').innerHTML = `<i class="fa-solid ${tile.icon}"></i>`;
+            document.getElementById('tile-modal-tag').innerText = `第 #${tile.id} 號關卡導覽`;
+            document.getElementById('tile-modal-title').innerText = tile.name;
+            document.getElementById('tile-modal-body').innerHTML = `
+                <div class="p-3.5 bg-indigo-950 text-amber-50 rounded-xl border border-indigo-700 shadow-inner">
+                    <div class="text-[11px] font-black text-amber-300 mb-1 flex items-center gap-1">
+                        <i class="fa-solid fa-landmark-flag"></i> 客庄建築與文化特色導覽：
+                    </div>
+                    <p class="text-xs sm:text-sm leading-relaxed text-blue-50 font-medium">${tile.intro || tile.roleHint || tile.desc}</p>
+                </div>
+                <div class="p-3 bg-indigo-50 rounded-xl space-y-1.5 border border-indigo-200">
+                    <div>主題特色：<strong>${tile.roleHint || tile.desc || '客庄生活地標'}</strong></div>
+                    ${tile.basePrice ? `<div>創業資金需求：<strong>$${tile.basePrice}</strong></div>` : ''}
+                    ${tile.type === 'property' ? `<div>目前經營者：<strong>${owner ? owner.name : '尚無創業者 (可闖關置產)'}</strong></div>` : ''}
+                    ${tile.type === 'property' ? `<div>產業規模：<strong>${state.level || 0} / 3 階</strong></div>` : ''}
+                </div>
+            `;
+
+            const actions = document.getElementById('tile-modal-actions');
+            actions.innerHTML = `<button onclick="closeTileAndContinue()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-bold text-xs">關閉導覽</button>`;
+
+            const p = getCurrentPlayer();
+            if (p.position === tileId && !p.isAI && tile.type === 'property' && (state.ownerId === null || (state.ownerId === p.id && state.level < 3))) {
+                actions.innerHTML += `
+                    <button onclick="closeModal('modal-tile'); openVocabChallengeModal('buy_property', BOARD_TILES[${tileId}]);" class="px-4 py-2 bg-red-700 text-amber-100 rounded-lg font-black text-xs hover:bg-red-600 shadow">
+                        前往語詞闖關置產
+                    </button>
+                `;
+            }
+
+            document.getElementById('modal-tile').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openRulesModal() {
+            document.getElementById('modal-rules').classList.remove('hidden');
+        }
+
+        function confirmRestart() {
+            initGame();
+            addLog(`🔄 遊戲已重新開始！`);
+        }
+
+        function addLog(msg) {
+            const logEl = document.getElementById('game-log');
+            const entry = document.createElement('div');
+            entry.className = 'py-1 border-b border-slate-800 px-1';
+            entry.innerText = msg;
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+    </script>
+</body>
+</html>
