@@ -245,6 +245,37 @@
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #10243e; }
         ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 3px; }
+
+        /* 客語發音按鈕 */
+        .btn-pronounce {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            background: #1e40af;
+            color: #fde68a;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .btn-pronounce:hover { background: #1d4ed8; transform: translateY(-1px); }
+        .btn-pronounce:active { transform: translateY(0); }
+        .btn-pronounce .icon-speaker { font-size: 0.9rem; line-height: 1; }
+        .btn-pronounce.playing {
+            background: #b45309;
+            color: #fff;
+            box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85);
+            animation: hakkaPulse 0.9s ease-in-out infinite;
+        }
+        @keyframes hakkaPulse {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85); }
+            70% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between overflow-x-hidden pb-24 lg:pb-0">
@@ -555,8 +586,9 @@
                 </p>
                 
                 <!-- 客語發音朗讀按鈕 (Web Speech API / 模擬音頻提示) -->
-                <button onclick="speakHakkaHint()" class="mt-2.5 inline-flex items-center gap-1.5 text-xs bg-blue-800 hover:bg-blue-700 text-amber-200 px-3 py-1 rounded-full border border-blue-400/40 transition">
-                    <i class="fa-solid fa-volume-high"></i> 聽取語音 / 拼音線索
+                <button id="btn-quiz-pronounce" class="btn-pronounce mt-2.5" onclick="pronounceCurrentQuiz(this)" type="button" aria-label="播放客語發音" title="播放客語發音">
+                    <i class="fa-solid fa-volume-high icon-speaker"></i>
+                    <span class="btn-pronounce-label">聽客語發音</span>
                 </button>
             </div>
 
@@ -1596,6 +1628,8 @@
         }
 
         function openVocabChallengeModal(context, tile = null) {
+            // 停止上一題的發音
+            if (typeof stopHakkaPronunciation === 'function') stopHakkaPronunciation();
             // 隨機挑選一題語詞探索題
             const quiz = VOCAB_QUIZ_BANK[Math.floor(Math.random() * VOCAB_QUIZ_BANK.length)];
             gameState.activeQuiz = {
@@ -1663,18 +1697,78 @@
             updateLearningStatsUI();
         }
 
-        function speakHakkaHint() {
-            // 顯示拼音提示並使用瀏覽器語音合成輔助朗讀
-            showQuizHint();
+        /* ==================== 客語發音：優先播放 mp3，無檔案時退回 speechSynthesis ==================== */
+        let __hakkaCurrentAudio = null;
+        let __hakkaCurrentBtn = null;
+
+        function stopHakkaPronunciation() {
+            if (__hakkaCurrentAudio) {
+                try { __hakkaCurrentAudio.pause(); __hakkaCurrentAudio.currentTime = 0; } catch (e) {}
+                __hakkaCurrentAudio = null;
+            }
+            if (__hakkaCurrentBtn) {
+                __hakkaCurrentBtn.classList.remove('playing');
+                __hakkaCurrentBtn = null;
+            }
+        }
+
+        function speakHakkaFallbackByVocabId(vocabId) {
             try {
-                const vocab = HAKKA_VOCABULARY.find(v => v.id === gameState.activeQuiz.data.vocabId);
-                if (vocab && 'speechSynthesis' in window) {
-                    const utter = new SpeechSynthesisUtterance(vocab.word);
-                    utter.lang = 'zh-TW';
-                    utter.rate = 0.85;
-                    window.speechSynthesis.speak(utter);
-                }
+                const vocab = HAKKA_VOCABULARY.find(v => v.id === Number(vocabId));
+                if (!vocab || !('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(vocab.word);
+                utter.lang = 'zh-TW';
+                utter.rate = 0.85;
+                window.speechSynthesis.speak(utter);
             } catch (e) {}
+        }
+
+        function playHakkaPronunciation(vocabId, btnEl) {
+            if (vocabId === undefined || vocabId === null) return;
+            stopHakkaPronunciation();
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+
+            const src = `assets/audio/hakka/${encodeURIComponent(String(vocabId))}.mp3`;
+            const audio = new Audio(src);
+            __hakkaCurrentAudio = audio;
+            __hakkaCurrentBtn = btnEl || null;
+            if (btnEl) btnEl.classList.add('playing');
+
+            const cleanup = () => {
+                if (btnEl) btnEl.classList.remove('playing');
+                if (__hakkaCurrentAudio === audio) __hakkaCurrentAudio = null;
+                if (__hakkaCurrentBtn === btnEl) __hakkaCurrentBtn = null;
+            };
+
+            audio.addEventListener('ended', cleanup);
+            audio.addEventListener('error', () => {
+                cleanup();
+                speakHakkaFallbackByVocabId(vocabId);
+            });
+
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                    cleanup();
+                    speakHakkaFallbackByVocabId(vocabId);
+                });
+            }
+        }
+
+        function pronounceCurrentQuiz(btnEl) {
+            if (!gameState.activeQuiz || !gameState.activeQuiz.data) return;
+            playHakkaPronunciation(gameState.activeQuiz.data.vocabId, btnEl);
+        }
+
+        // 相容舊呼叫：顯示提示並播放發音
+        function speakHakkaHint() {
+            showQuizHint();
+            if (!gameState.activeQuiz || !gameState.activeQuiz.data) return;
+            const btn = document.getElementById('btn-quiz-pronounce');
+            playHakkaPronunciation(gameState.activeQuiz.data.vocabId, btn);
         }
 
         function submitQuizAnswer(selectedIndex, btnEl) {
@@ -1735,6 +1829,7 @@
         }
 
         function finishQuizAndProceed() {
+            if (typeof stopHakkaPronunciation === 'function') stopHakkaPronunciation();
             const p = getCurrentPlayer();
             const ctx = gameState.activeQuizContext;
 
@@ -1755,6 +1850,7 @@
         }
 
         function closeQuizModal(completed) {
+            if (typeof stopHakkaPronunciation === 'function') stopHakkaPronunciation();
             closeModal('modal-quiz');
         }
 
@@ -1822,9 +1918,17 @@
                 const card = document.createElement('div');
                 card.className = 'p-3 rounded-xl bg-white border border-indigo-200 hover:border-red-600 transition shadow-sm';
                 card.innerHTML = `
-                    <div class="flex justify-between items-baseline border-b border-slate-100 pb-1 mb-1">
-                        <span class="text-base font-black text-indigo-950">${item.word}</span>
-                        <span class="text-xs font-mono font-bold text-red-700">〔${item.pinyin}〕</span>
+                    <div class="flex justify-between items-baseline border-b border-slate-100 pb-1 mb-1 gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <button class="btn-pronounce shrink-0" type="button"
+                                    onclick="playHakkaPronunciation(${item.id}, this)"
+                                    aria-label="播放「${item.word}」客語發音"
+                                    title="播放「${item.word}」客語發音">
+                                <i class="fa-solid fa-volume-high icon-speaker"></i>
+                            </button>
+                            <span class="text-base font-black text-indigo-950 truncate">${item.word}</span>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-red-700 shrink-0">〔${item.pinyin}〕</span>
                     </div>
                     <div class="text-xs font-bold text-emerald-800 mb-1">釋義：${item.meaning}</div>
                     <div class="text-[11px] text-slate-600">例句：${item.example}</div>
@@ -1834,6 +1938,7 @@
         }
 
         function openVocabDictionary() {
+            if (typeof stopHakkaPronunciation === 'function') stopHakkaPronunciation();
             document.getElementById('modal-dictionary').classList.remove('hidden');
         }
 
